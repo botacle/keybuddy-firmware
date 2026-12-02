@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 640" width="1060" height="640" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Buddy DIY wiring: ESP32-S3-DevKitC-1, INMP441, MAX98357A, SSD1306 OLED, button</title>
+  <style>
+    .box { fill: #ffffff; stroke: #1f2937; stroke-width: 2; rx: 10; }
+    .board { fill: #f1f5f9; stroke: #1f2937; stroke-width: 2.5; }
+    .title { font-size: 16px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12px; fill: #6b7280; }
+    .pin { font-size: 13px; fill: #111827; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .pwr { font-size: 12px; fill: #6b7280; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .note { font-size: 13px; fill: #374151; }
+    .mic { stroke: #2563eb; }
+    .amp { stroke: #ea580c; }
+    .oled { stroke: #16a34a; }
+    .btn { stroke: #7c3aed; }
+    .wire { stroke-width: 3; fill: none; stroke-linecap: round; }
+    .dot { stroke: none; }
+  </style>
+
+  <rect x="0" y="0" width="1060" height="640" fill="#ffffff"/>
+  <text x="530" y="38" text-anchor="middle" class="title" font-size="20">Buddy DIY wiring</text>
+  <text x="530" y="60" text-anchor="middle" class="sub">Pins are the defaults in AiBuddy.ino ("YOUR WIRING"); change them there if you wire differently.</text>
+
+  <!-- ESP32 board -->
+  <rect x="400" y="140" width="260" height="420" rx="14" class="board"/>
+  <text x="530" y="170" text-anchor="middle" class="title">ESP32-S3-DevKitC-1</text>
+  <text x="530" y="188" text-anchor="middle" class="sub">N16R8 (16 MB flash, 8 MB PSRAM)</text>
+  <text x="412" y="254" class="pin">GPIO 4</text>
+  <text x="412" y="284" class="pin">GPIO 5</text>
+  <text x="412" y="314" class="pin">GPIO 6</text>
+  <text x="412" y="464" class="pin">GPIO 14</text>
+  <text x="648" y="254" text-anchor="end" class="pin">GPIO 15</text>
+  <text x="648" y="284" text-anchor="end" class="pin">GPIO 16</text>
+  <text x="648" y="314" text-anchor="end" class="pin">GPIO 7</text>
+  <text x="648" y="344" text-anchor="end" class="pin">GPIO 17</text>
+  <text x="648" y="464" text-anchor="end" class="pin">GPIO 8</text>
+  <text x="648" y="494" text-anchor="end" class="pin">GPIO 9</text>
+  <text x="530" y="390" text-anchor="middle" class="sub">on the board:</text>
+  <text x="530" y="408" text-anchor="middle" class="sub">BOOT button = talk (GPIO 0)</text>
+  <text x="530" y="424" text-anchor="middle" class="sub">RGB LED = light (GPIO 48)</text>
+  <rect x="505" y="540" width="50" height="22" rx="4" fill="#cbd5e1" stroke="#1f2937"/>
+  <text x="530" y="580" text-anchor="middle" class="sub">USB-C (power + flashing)</text>
+
+  <!-- INMP441 -->
+  <rect x="60" y="165" width="200" height="190" class="box"/>
+  <text x="160" y="160" text-anchor="middle" class="title">INMP441 mic</text>
+  <text x="74" y="194" class="pwr">to 3V3</text><text x="246" y="194" text-anchor="end" class="pin">VDD</text>
+  <text x="74" y="224" class="pwr">to GND</text><text x="246" y="224" text-anchor="end" class="pin">GND</text>
+  <text x="246" y="254" text-anchor="end" class="pin">SCK</text>
+  <text x="246" y="284" text-anchor="end" class="pin">WS</text>
+  <text x="246" y="314" text-anchor="end" class="pin">SD</text>
+  <text x="74" y="344" class="pwr">to GND</text><text x="246" y="344" text-anchor="end" class="pin">L/R</text>
+  <path d="M260 250 H400" class="wire mic"/>
+  <path d="M260 280 H400" class="wire mic"/>
+  <path d="M260 310 H400" class="wire mic"/>
+
+  <!-- Button -->
+  <rect x="60" y="430" width="200" height="70" class="box"/>
+  <text x="160" y="425" text-anchor="middle" class="title">Push button</text>
+  <text x="246" y="464" text-anchor="end" class="pin">leg 1</text>
+  <text x="74" y="490" class="pwr">to GND</text><text x="246" y="490" text-anchor="end" class="pin">leg 2</text>
+  <path d="M260 460 H400" class="wire btn"/>
+  <text x="330" y="452" text-anchor="middle" class="pwr">power / volume</text>
+
+  <!-- MAX98357A -->
+  <rect x="800" y="165" width="200" height="220" class="box"/>
+  <text x="900" y="160" text-anchor="middle" class="title">MAX98357A amp</text>
+  <text x="814" y="194" class="pin">VIN</text><text x="986" y="194" text-anchor="end" class="pwr">to 5V</text>
+  <text x="814" y="224" class="pin">GND</text><text x="986" y="224" text-anchor="end" class="pwr">to GND</text>
+  <text x="814" y="254" class="pin">BCLK</text>
+  <text x="814" y="284" class="pin">LRC</text>
+  <text x="814" y="314" class="pin">DIN</text>
+  <text x="814" y="344" class="pin">SD</text>
+  <text x="814" y="374" class="pin">GAIN</text><text x="986" y="374" text-anchor="end" class="pwr">leave open</text>
+  <text x="986" y="284" text-anchor="end" class="pin">+</text>
+  <text x="986" y="314" text-anchor="end" class="pin">−</text>
+  <path d="M660 250 H800" class="wire amp"/>
+  <path d="M660 280 H800" class="wire amp"/>
+  <path d="M660 310 H800" class="wire amp"/>
+  <path d="M660 340 H800" class="wire amp"/>
+  <text x="730" y="334" text-anchor="middle" class="pwr">amp on/off</text>
+
+  <!-- Speaker on the amp's + and − terminals -->
+  <path d="M1000 280 H1014" class="wire" stroke="#1f2937"/>
+  <path d="M1000 310 H1014" class="wire" stroke="#1f2937"/>
+  <rect x="1014" y="276" width="12" height="38" fill="#e5e7eb" stroke="#1f2937"/>
+  <path d="M1026 276 L1046 258 V332 L1026 314 Z" fill="#e5e7eb" stroke="#1f2937"/>
+  <text x="1030" y="350" text-anchor="middle" class="sub">speaker</text>
+  <text x="1030" y="364" text-anchor="middle" class="sub">3 W, 4 Ω</text>
+
+  <!-- OLED -->
+  <rect x="800" y="420" width="200" height="110" class="box"/>
+  <text x="900" y="415" text-anchor="middle" class="title">SSD1306 OLED 0.96"</text>
+  <text x="814" y="444" class="pin">VCC</text><text x="986" y="444" text-anchor="end" class="pwr">to 3V3</text>
+  <text x="814" y="469" class="pin">SDA</text>
+  <text x="814" y="494" class="pin">SCL</text>
+  <text x="814" y="519" class="pin">GND</text><text x="986" y="519" text-anchor="end" class="pwr">to GND</text>
+  <path d="M660 465 H800" class="wire oled"/>
+  <path d="M660 490 H800" class="wire oled"/>
+
+  <!-- Legend -->
+  <text x="60" y="600" class="note">3V3, 5V and GND go to the board's 3V3, 5V and GND pins. Keep the mic and amp wires short (under 15 cm).</text>
+  <text x="60" y="622" class="note">Optional: battery voltage through two 100 kΩ resistors to an ADC pin (PIN_BATTERY), and a TP4056 CHRG pin (PIN_CHARGING).</text>
+</svg>

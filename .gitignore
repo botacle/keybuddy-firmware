@@ -1,0 +1,12 @@
+.DS_Store
+AiBuddy/secrets.h
+.build/
+.arduino/
+dist/
+*.key
+.env
+
+# Not used in the README (plans and prices live on botacle.com/plans)
+docs/visuals/03_botacle_plans_overview.png
+docs/visuals/05_buttons_and_oled_guide.png
+docs/visuals/08_early_prototype_clean.png

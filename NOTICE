@@ -1,0 +1,4 @@
+Required Notice: Copyright (c) 2026 Berk Erkolay (https://botacle.com)
+Licensor Line of Business: Botacle AI companion robots and the botacle.com AI service (https://botacle.com)
+
+Earlier revisions (including v2.9.0) contain Espressif ES7210 and ES8311 codec files in AiBuddy/src/codecs. Their file headers identify the copyright holders and Apache-2.0 license. See LICENSES/Apache-2.0.txt. Third-party components retain their own licenses.

@@ -1,0 +1,109 @@
+# Key Buddy — DIY firmware
+
+![Key Buddy by Botacle](docs/visuals/01_github_header_banner.png)
+
+**Key Buddy** is a small AI companion robot you can talk to. This is the source-available firmware for building your own: it runs on an ESP32-S3 board with a microphone, speaker and a tiny OLED face. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
+
+<!-- PHOTO: Buddy on a desk -->
+<!-- VIDEO: short demo (YouTube link) -->
+
+## What Key Buddy can do
+- **Talk in real time.** Tap the button, speak, and Buddy answers out loud.
+- **Help out.** Alarms, timers, reminders, weather, news and web search.
+- **Remember you.** Your name, your preferences and past conversations.
+- **Have a personality.** Different characters, voices and faces.
+- **Look after itself.** Battery and temperature checks, and alarms still ring offline.
+
+## The botacle.com website
+Each Buddy has its own page at botacle.com, where you can:
+- chat with Buddy by text, or ask it to do things (light, face, alarms)
+- pick its character and voice
+- see and edit what it remembers, plus its knowledge, calendar and contacts
+- read past conversations
+- see its usage and manage its plan
+- change its settings
+
+## Plans
+The AI runs on the Botacle service, so the robot needs an active plan to talk. The firmware holds no API keys. Every plan includes every model, voice and feature; plans differ only in how much you can talk each day. See **[botacle.com/plans](https://botacle.com/plans)** for the current plans and prices.
+
+## Hardware
+All parts are common and cheap (search the part names on Amazon or AliExpress).
+
+![An early hand-wired Key Buddy on a perfboard, with each part and its pins labelled](docs/visuals/08_early_prototype_annotated.png)
+
+*An early Key Buddy, hand-wired on a perfboard. The prototype used a touch pad for the extra button; the firmware expects a plain push button wired to GND.*
+
+| Part | Notes |
+|---|---|
+| **ESP32-S3-DevKitC-1 N16R8** | ESP32-S3 with 16 MB flash and 8 MB PSRAM. The 8 MB PSRAM is required. |
+| **INMP441** I2S microphone | The ear |
+| **MAX98357A** I2S amplifier | Drives the speaker directly |
+| Small speaker, 3 W, 4 Ω | On the amplifier's + and − terminals |
+| 0.96" **SSD1306 OLED** (I2C, 128×64) | The face |
+| Push button | Power and volume (the board's own BOOT button is the talk button) |
+| Breadboard and jumper wires | Or solder it all on a perfboard |
+| LiPo battery + TP4056 charger (optional) | Battery level is shown if you wire it (see the wiring block) |
+
+### Wiring
+![Wiring diagram](docs/visuals/02_circuit_wiring_diagram.png)
+
+| From | To ESP32-S3 |
+|---|---|
+| INMP441 **SCK / WS / SD** | GPIO **4 / 5 / 6** |
+| INMP441 **L/R** | GND |
+| MAX98357A **BCLK / LRC / DIN** | GPIO **15 / 16 / 7** |
+| MAX98357A **SD** | GPIO **17** |
+| OLED **SDA / SCL** | GPIO **8 / 9** |
+| Button | GPIO **14** and GND |
+| Power | INMP441 and OLED to **3V3**, MAX98357A to **5V**, all GNDs to **GND** |
+
+**Using other pins?** Open `AiBuddy/AiBuddy.ino`. The first section, **YOUR WIRING**, lists every pin. Change the numbers there before building.
+
+## Install
+
+### Build and flash over USB
+Install [arduino-cli](https://arduino.github.io/arduino-cli/), then the ESP32 core and libraries:
+
+```bash
+arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli lib install ArduinoJson@7.4.3 U8g2@2.36.19 WebSockets@2.7.2
+./flash.sh
+```
+
+### Updates
+This DIY firmware does **not** update over the air. When a new release comes out, use the same build and upload procedure. Keep the partition layout and leave flash erasure disabled to preserve settings. Writing a merged factory image at address 0x0 overwrites saved Wi-Fi networks and the device identity.
+
+## First start
+![Set up Key Buddy in 5 steps](docs/visuals/04_setup_and_pairing_flow.png)
+
+1. **Wi-Fi.** Turn Buddy on. From your phone, join the **Buddy-Setup** Wi-Fi using the password on the OLED. Each robot generates and remembers its own setup password. Up to eight networks can be saved; when full, forget one before adding another. The setup page opens by itself (or go to `192.168.4.1`). Pick your Wi-Fi and type the password. You can save several networks, for example home and work, and Buddy joins whichever one is in range.
+2. **Get a pair code.** Sign in at **[botacle.com](https://botacle.com)** and tap **Add a buddy**. You get a 6-character code like `K7M-4QX`. It works once, for 30 minutes.
+3. **Link.** Once Wi-Fi is connected, type the code on the same setup page. Buddy joins your account.
+4. **Choose a plan** on the website. Buddy says "All set!" when it's ready.
+5. **Talk.** Tap **BOOT** and speak.
+
+Hold BOOT for 3 seconds to open the setup page again.
+
+## Buttons
+| Button | Tap | Hold |
+|---|---|---|
+| **BOOT** (on the board) | Talk (tap again to stop) | 3 s: Wi-Fi setup |
+| **Your button** | Volume: low / mid / high | 2 s: sleep (hold again to wake) |
+
+## Privacy and security
+- **Its own identity.** On first boot, each robot makes its own random secret and keeps it on the device. Nothing secret is built into this firmware.
+- **Encrypted connections.** Buddy checks the server's certificate, so a fake hotspot can't pretend to be the server.
+- **New owner, clean start.** Linking a robot to a new account erases the last owner's memories, conversations and settings.
+- **Reset.** Erase the flash (`esptool erase-flash`) and flash again. Buddy then starts as a new robot.
+
+Found a security problem? See [SECURITY.md](SECURITY.md).
+
+## Serial monitor
+Run `./monitor.sh` (115200 baud), then type `help`. Useful commands: `status`, `wifi`, `setup`, `checkin`, `soundtest` (checks the speaker and mic), `scan` (finds the OLED), `face <name>`.
+
+## Contributing
+Bug reports and ideas are welcome in **Issues**.
+
+## License
+**[PolyForm Shield 1.0.0](LICENSE.md).** You may use, study, change and share this firmware, including in your own projects. You may **not** use it for a product or service that competes with Botacle, such as running it against your own paid AI server. See [NOTICE](NOTICE).
