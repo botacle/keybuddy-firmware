@@ -3,7 +3,7 @@
 #pragma once
 
 // The DIY firmware version (GitHub releases are tagged v<this>).
-#define FIRMWARE_VERSION "3.0.3"
+#define FIRMWARE_VERSION "3.1.0"
 #define FACE_HOLD_MS 42000          // a face asked for by voice stays this long (unless a time is said)
 
 // ---------------------------------------------------------------------------

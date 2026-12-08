@@ -461,6 +461,23 @@ void text(G& g, const char* s, uint32_t ms) {
   g.setMaxClipWindow();
 }
 
+// What a BOOT tap just did ("TALK", "YOUR TURN", "END TALK"...): a short
+// word in a white pill at the bottom, over whatever the bottom area holds.
+// Fits 15 letters.
+template <class G>
+void action(G& g, const char* s) {
+  g.setFont(u8g2_font_7x13B_tr);
+  const int w = g.getStrWidth(s) + 12;
+  const int x = (128 - w) / 2;
+  g.setDrawColor(0);
+  g.drawBox(0, TEXT_TOP - 1, 128, 64 - TEXT_TOP + 1);  // clear what was under it
+  g.setDrawColor(1);
+  g.drawRBox(x, TEXT_TOP, w, 64 - TEXT_TOP, 4);
+  g.setDrawColor(0);
+  g.drawStr(x + 6, 62, s);
+  g.setDrawColor(1);
+}
+
 // Full screen of text: a title and up to 5 lines ('\n' between them).
 // A line that starts with '#' is drawn big and centred (a pairing code).
 // Same layout as before: 6 lines of up to 21 letters fit.

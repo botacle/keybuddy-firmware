@@ -86,6 +86,14 @@ class Face {
     portEXIT_CRITICAL(&textLock_);
   }
 
+  // What a button just did, shown big at the bottom for `ms` (faces.h action()).
+  void setAction(const char* text, uint32_t ms = 1500) {
+    portENTER_CRITICAL(&textLock_);
+    snprintf(action_, sizeof(action_), "%s", text);
+    portEXIT_CRITICAL(&textLock_);
+    actionUntil_.store(millis() + ms);
+  }
+
   // left: how much of the talk window is left, 0.0-1.0; < 0 = window closed.
   void setWindow(float left) { window_.store((int)(left * 1000)); }
 
@@ -149,6 +157,8 @@ class Face {
   portMUX_TYPE textLock_ = portMUX_INITIALIZER_UNLOCKED;
   char event_[128] = "";
   bool eventChanged_ = false;
+  char action_[16] = "";
+  std::atomic<uint32_t> actionUntil_{0};
 
 
   // Animated values: `cur` eases toward `target` every frame.
@@ -216,8 +226,9 @@ class Face {
     if (newEvent) bottom_.add(event, speaking || hearing || thinking);
     const screen::Bottom area = bottom_.pick(now, speaking, hearing, thinking);
 
+    const bool action = (int32_t)(actionUntil_.load() - now) > 0;
     Look target = targetFor(mood, now);
-    target.lift = area == screen::Bottom::Text ? 1 : 0;
+    target.lift = area == screen::Bottom::Text || action ? 1 : 0;
     const float rate = 0.22f;  // per frame at 40 fps: settles in ~150 ms
     cur_.dx = ease(cur_.dx, target.dx, rate);
     cur_.dy = ease(cur_.dy, target.dy, rate);
@@ -245,7 +256,7 @@ class Face {
       // A held face stays on in every mood but an error (thinking dots go under it).
       const bool showsExpr = expr != 0 && mood != Mood::Error &&
                              (held || (mood != Mood::Thinking && mood != Mood::Connecting));
-      const bool text = area == screen::Bottom::Text;
+      const bool text = area == screen::Bottom::Text || action;
       const int dx = (int)lroundf(cur_.dx), dy = (int)lroundf(cur_.dy - cur_.lift * 5);
       if (text) oled_->setClipWindow(0, 0, 128, screen::TEXT_TOP - 2);  // eyes never touch the text
       if (mood == Mood::Error) screen::crossEyes(*oled_);
@@ -259,6 +270,13 @@ class Face {
         case screen::Bottom::Dots:   screen::dots(*oled_, now - moodSince_); break;
         case screen::Bottom::Text:   screen::text(*oled_, bottom_.text(), bottom_.shownMs(now)); break;
         case screen::Bottom::Mouth:  break;  // drawn with the expression
+      }
+      if (action) {
+        char label[sizeof(action_)];
+        portENTER_CRITICAL(&textLock_);
+        memcpy(label, action_, sizeof(label));
+        portEXIT_CRITICAL(&textLock_);
+        screen::action(*oled_, label);
       }
       if (window_.load() >= 0) screen::windowBar(*oled_, cur_.window);
     }

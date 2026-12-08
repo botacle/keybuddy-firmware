@@ -20,8 +20,10 @@
   Buttons
     BOOT  (on the board) tap: open the talk window (connects once). It
           closes by itself after TALK_WINDOW_MS without talk, or when BOOT
-          is tapped again. Hold 3 s: Wi-Fi setup network. Tap while an alarm
-          rings: stop it.
+          is tapped again. Tap while Buddy is speaking: it stops and listens
+          (your turn, same conversation); tap again to close. Hold 3 s:
+          Wi-Fi setup network. Tap while an alarm rings: stop it. The screen
+          names what each tap did (TALK, YOUR TURN, END TALK, STOP ALARM...).
     PWR   (your button) tap: volume min / mid / max (or stop a ringing
           alarm). Hold POWER_HOLD_MS: sleep. When asleep, hold it to wake.
 
@@ -126,6 +128,7 @@ struct {
   bool open = false;          // we want the WebSocket up
   bool ready = false;         // the server said "ready"
   bool replyEnded = false;    // got audio_end, waiting for the speaker to drain
+  bool muteReply = false;     // BOOT cut Buddy off: drop that reply's late audio until the next audio_start
   uint32_t openedMs = 0;
   uint32_t lastTalkMs = 0;    // the auto-close countdown starts from here
   const char* closeReason = nullptr;  // set from the WebSocket callback, handled in loop()
@@ -142,6 +145,9 @@ struct {
   uint32_t sentFrames = 0, sentBytes = 0; // mic frames sent this window
 } talk;
 audio::AdpcmEncoder micEncoder;
+
+// What a BOOT tap does (bootAction(), bootTap()).
+enum class BootAction { StopAlarm, CloseSetup, Talk, YourTurn, EndTalk };
 
 // Things that wait until Buddy has finished speaking (they drop the
 // connection): joining another Wi-Fi (serial "join").
@@ -250,6 +256,7 @@ void openWindow() {
   talk.open = true;
   talk.ready = false;
   talk.replyEnded = false;
+  talk.muteReply = false;
   talk.closeReason = nullptr;
   talk.serverError[0] = 0;
   talk.openedMs = talk.lastTalkMs = millis();
@@ -295,6 +302,7 @@ void closeWindow(const char* reason) {
   talk.open = false;
   talk.ready = false;
   talk.replyEnded = false;
+  talk.muteReply = false;
   talk.photoWanted = false;
   talk.typed = false;
   audio::capturing.store(false);
@@ -479,6 +487,7 @@ void onServerEvent(const char* json, size_t len) {
   } else if (!strcmp(type, "reply_text")) {
     logEvent("BUDDY", "%s", (const char*)(doc["text"] | ""));
   } else if (!strcmp(type, "audio_start")) {
+    talk.muteReply = false;  // a new reply (the one cut off never sends another audio_start)
     talk.replyEnded = false;
     talk.replyBytes = 0;
     talk.replyStartMs = millis();
@@ -486,6 +495,7 @@ void onServerEvent(const char* json, size_t len) {
     audio::beginStream(doc["prebuffer_ms"] | PREBUFFER_MS, doc["refill_ms"] | 0);
     setMood(Mood::Speaking);
   } else if (!strcmp(type, "audio_end")) {
+    if (talk.muteReply) return;  // the end of the reply BOOT cut off
     talk.replyEnded = true;
     audio::endStream();
     logDetail("received %u ms of audio in %lu ms", talk.replyBytes / (SAMPLE_RATE * 2 / 1000),
@@ -539,6 +549,7 @@ void onWebSocket(WStype_t type, uint8_t* payload, size_t len) {
       onServerEvent((const char*)payload, len);
       break;
     case WStype_BIN:
+      if (talk.muteReply) break;  // still on its way when BOOT cut Buddy off
       talk.replyBytes += talk.adpcm ? audio::writeAdpcm(payload, len) : audio::speaker.write(payload, len);
       talk.lastTalkMs = millis();
       break;
@@ -1041,9 +1052,47 @@ void startButtonTimer() {
   if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_periodic(timer, 5000);
 }
 
-void toggleWindow() {
-  if (talk.open) closeWindow("BOOT pressed");
-  else openWindow();
+// Buddy is saying its answer (or the speaker is still playing it).
+bool buddySpeaking() {
+  return talk.open && talk.ready && !talk.muteReply && (face.mood() == Mood::Speaking || talk.replyEnded);
+}
+
+// BOOT while Buddy speaks: stop the answer and listen, same conversation.
+// The window stays open; the next BOOT (Buddy waiting for you) closes it.
+void interruptReply() {
+  talk.muteReply = true;
+  talk.replyEnded = false;
+  audio::speaker.flush();
+  for (int i = 0; i < 50 && audio::speaker.flushPending(); i++) delay(1);
+  audio::endStream();
+  ws.sendTXT("{\"type\":\"interrupt\"}");
+  talk.lastTalkMs = millis();
+  setMood(Mood::Waiting);
+  logEvent("TALK", "Buddy stopped, your turn");
+}
+
+// What a BOOT tap does now, as shown on the screen. One place decides, so
+// the label always matches the action.
+BootAction bootAction() {
+  if (ringing.on) return BootAction::StopAlarm;
+  if (portal::isOpen()) return BootAction::CloseSetup;
+  if (!talk.open) return BootAction::Talk;
+  if (buddySpeaking()) return BootAction::YourTurn;
+  return BootAction::EndTalk;
+}
+
+void bootTap() {
+  const BootAction act = bootAction();
+  static const char* const labels[] = {"STOP ALARM", "CLOSE SETUP", "TALK", "YOUR TURN", "END TALK"};
+  face.setAction(labels[(int)act]);
+  logEvent("BTN", "BOOT: %s", labels[(int)act]);
+  switch (act) {
+    case BootAction::StopAlarm:  stopAlarm("BOOT"); break;
+    case BootAction::CloseSetup: closeWifiSetup("BOOT tapped"); break;  // stops pairing too
+    case BootAction::Talk:       openWindow(); break;
+    case BootAction::YourTurn:   interruptReply(); break;
+    case BootAction::EndTalk:    closeWindow("BOOT pressed"); break;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1534,13 +1583,11 @@ void loop() {
   switch (bootKey.press()) {
     case Button::Short:
       activity();
-      logEvent("BTN", "BOOT");
-      if (ringing.on) stopAlarm("BOOT");
-      else if (portal::isOpen()) closeWifiSetup("BOOT tapped");  // stops pairing too
-      else toggleWindow();
+      bootTap();
       break;
     case Button::Long:
       activity();
+      face.setAction("WI-FI SETUP");
       logEvent("BTN", "BOOT held");
       openWifiSetup(true);
       break;
