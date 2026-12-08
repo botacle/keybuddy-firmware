@@ -18,6 +18,7 @@ if [[ -z "$PORT" ]]; then
   exit 1
 fi
 
+ARDUINO_CLI="$CLI" python3 -I tools/patch_libs.py  # WebSockets library: bad-link fixes
 "$CLI" compile --fqbn "$FQBN" --build-path .build AiBuddy
 "$CLI" upload --fqbn "$FQBN" --input-dir .build -p "$PORT"
 echo "\nSerial monitor (Ctrl+C to quit):"

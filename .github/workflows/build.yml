@@ -21,4 +21,5 @@ jobs:
       - name: Build (DIY firmware, no secrets.h)
         run: |
           test ! -f AiBuddy/secrets.h
+          python3 -I tools/patch_libs.py
           arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=cdc" --build-path build AiBuddy

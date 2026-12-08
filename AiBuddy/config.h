@@ -41,8 +41,11 @@
 // Check-in with the server while idle (clock, pet).
 #define CHECKIN_EVERY_MS (5 * 60 * 1000)
 // While idle, how often Buddy asks whether the website chat wants something
-// done (light, face, alarms, volume): each ask blocks ~1 s (HTTPS).
+// done (light, face, alarms, volume). Check-ins and these asks run on their
+// own task (bgnet), so BOOT works at once even while one is under way.
 #define COMMANDS_EVERY_MS 20000
+#define COMMANDS_ASLEEP_MS 45000   // the same while the screen is asleep (saves the radio)
+#define BG_HTTP_TIMEOUT_MS 8000    // a check-in or command poll gives up after this
 // After linking to an account without a plan: check in this often for this
 // long, so Buddy says "All set!" soon after the plan is bought.
 #define PLAN_WAIT_MS (30 * 60 * 1000)

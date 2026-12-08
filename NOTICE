@@ -16,5 +16,5 @@ Earlier revisions (including v2.9.0) contain Espressif ES7210 and ES8311 codec
 files in AiBuddy/src/codecs. Their file headers identify the copyright holders
 and the Apache-2.0 license. See LICENSES/Apache-2.0.txt.
 
-Earlier releases (up to and including v3.0.x) were published under the PolyForm
-Shield License 1.0.0. Releases from the switch to MIT onward are under MIT.
+Earlier releases (up to and including v3.0.0) were published under the PolyForm
+Shield License 1.0.0. Later releases are under MIT.

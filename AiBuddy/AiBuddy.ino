@@ -116,6 +116,8 @@ class TalkSocket : public WebSocketsClient {
     timeval none = {0, 0};
     return select(fd + 1, nullptr, &w, nullptr, &none) > 0;
   }
+  // Bytes from the server are waiting to be read.
+  bool hasData() { return _client.tcp && _client.tcp->available() > 0; }
 };
 TalkSocket ws;
 Face face;
@@ -128,6 +130,7 @@ struct {
   bool open = false;          // we want the WebSocket up
   bool ready = false;         // the server said "ready"
   bool replyEnded = false;    // got audio_end, waiting for the speaker to drain
+  bool socketPending = false; // BOOT came while a check-in was on the line: connect when it is done
   bool muteReply = false;     // BOOT cut Buddy off: drop that reply's late audio until the next audio_start
   uint32_t openedMs = 0;
   uint32_t lastTalkMs = 0;    // the auto-close countdown starts from here
@@ -243,6 +246,7 @@ void setMood(Mood mood) {
 // ---------------------------------------------------------------------------
 
 void onWebSocket(WStype_t type, uint8_t* payload, size_t len);
+void startSocket();
 
 void openWindow() {
   if (WiFi.status() != WL_CONNECTED) {
@@ -269,7 +273,17 @@ void openWindow() {
   logEvent("TALK", "window open, connecting");
   logDetail("free heap %u, largest block %u", ESP.getFreeHeap(), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
   setMood(Mood::Connecting);
+  // A check-in or command poll is on the line (its own task, bgnet): two TLS
+  // sessions at once can run out of memory, so the socket waits for it (a
+  // second or so; at most BG_HTTP_TIMEOUT_MS). The mic records meanwhile.
+  talk.socketPending = net::bg::busy();
+  if (talk.socketPending) logDetail("waiting for a check-in to finish");
+  else startSocket();
+}
 
+void startSocket() {
+  talk.socketPending = false;
+  talk.openedMs = millis();
   String path = "/v1/session?device=" + net::deviceId();
   path += "&codec=adpcm&mic=adpcm";  // reply and mic audio at a quarter of the bytes
   talk.caughtUp = false;
@@ -299,6 +313,7 @@ void closeWindow(const char* reason) {
   const bool talked = talk.ready;
   logDetail("uplink: %u frames, %u KB; %u ms full, %u ms dropped as too late", talk.sentFrames, talk.sentBytes / 1024,
             talk.blockedMs, talk.droppedMs);
+  talk.socketPending = false;
   talk.open = false;
   talk.ready = false;
   talk.replyEnded = false;
@@ -392,12 +407,21 @@ void sendMic() {
 
 void updateWindow() {
   if (!talk.open) return;
+  if (talk.socketPending) {  // BOOT came during a check-in: connect once it is done
+    if (!net::bg::busy()) startSocket();
+    return;
+  }
   // Before ws.loop(): after a drop, ws.loop() would start a new connection.
   if (talk.closeReason) {
     closeWindow(talk.closeReason);
     return;
   }
   ws.loop();
+  // After BOOT cut Buddy off, the rest of that answer may still be on its
+  // way (a minute of audio, all sent ahead). One frame a pass took ~10 s to
+  // get through and held back the reply to your next question: read up to
+  // 40 ms of it a pass (the loop stays responsive; the link sets the pace).
+  for (const uint32_t t0 = millis(); talk.open && talk.muteReply && !talk.closeReason && millis() - t0 < 40 && ws.hasData();) ws.loop();
   if (!talk.open) return;  // closed from inside a callback
 
   if (talk.closeReason) {
@@ -475,6 +499,9 @@ void onServerEvent(const char* json, size_t len) {
     }
     setMood(Mood::Waiting);
   } else if (!strcmp(type, "idle") || !strcmp(type, "interrupted")) {
+    // "interrupted" comes after everything left of the answer BOOT cut off
+    // (one connection, in order): what follows is new and is played again.
+    if (!strcmp(type, "interrupted")) talk.muteReply = false;
     // The server is listening again (after a noise that was not words, or a
     // reply with no sound): waiting for you, the countdown bar runs again.
     if (!audio::playing() && !talk.replyEnded && face.mood() != Mood::Error) setMood(Mood::Waiting);
@@ -485,6 +512,7 @@ void onServerEvent(const char* json, size_t len) {
   } else if (!strcmp(type, "thinking")) {
     setMood(Mood::Thinking);
   } else if (!strcmp(type, "reply_text")) {
+    if (talk.muteReply) return;  // the rest of the answer BOOT cut off: not on the screen either
     logEvent("BUDDY", "%s", (const char*)(doc["text"] | ""));
   } else if (!strcmp(type, "audio_start")) {
     talk.muteReply = false;  // a new reply (the one cut off never sends another audio_start)
@@ -763,8 +791,13 @@ void sendPairCode() {
   }
 }
 
+// Background HTTPS jobs (net::bg): what each answer is for.
+enum { JOB_CHECKIN = 1, JOB_COMMANDS = 2 };
+bool checkinSentCustom = false;  // the check-in on the line carries setup-page changes
+
 // Tells the server how Buddy is, gets the clock, guard mode, the pet's needs
-// and update news back.
+// and update news back. The request runs on the bgnet task; checkInDone()
+// takes the answer in loop().
 void checkIn() {
   lastCheckinMs = millis();
   checkinSoon = false;
@@ -783,11 +816,15 @@ void checkIn() {
             "&set_name=" + urlEncode(portal::custom.name) + "&set_persona=" + urlEncode(portal::custom.persona) +
             "&set_search=" + portal::custom.search;
   }
-  String body;
-  const int code = net::request(path, body);
+  checkinSentCustom = sendingCustom;
+  if (!net::bg::start(JOB_CHECKIN, path)) checkinSoon = true;  // another request is on the line: next pass
+}
+
+void checkInDone(int code, const String& body) {
+  const bool sendingCustom = checkinSentCustom;
   portal::checking = false;
   if (code != 200) {
-    logDetail("check-in failed: %d %s", code, body.substring(0, 80).c_str());
+    logDetail("check-in failed: %d %s (%lu ms)", code, body.substring(0, 80).c_str(), net::bg::tookMs);
     return;
   }
   JsonDocument doc;
@@ -847,10 +884,12 @@ void checkIn() {
 // calls. "checkin": a reminder changed, check in now to get it.
 void pollCommands() {
   lastCommandsMs = millis();
-  String body;
-  const int code = net::request("/v1/device/commands?device=" + net::deviceId() + "&fw=" + FIRMWARE_VERSION, body);
+  net::bg::start(JOB_COMMANDS, "/v1/device/commands?device=" + net::deviceId() + "&fw=" + FIRMWARE_VERSION);
+}
+
+void pollCommandsDone(int code, const String& body) {
   if (code != 200) {
-    logDetail("commands failed: %d", code);
+    logDetail("commands failed: %d (%lu ms)", code, net::bg::tookMs);
     return;
   }
   JsonDocument doc;
@@ -1222,7 +1261,7 @@ void say(const String& text) {
 }
 
 void serialHelp() {
-  logDetail("talk, close, say <text>, vol, off, chime, status, restart");
+  logDetail("boot (= a BOOT tap), talk, close, say <text>, vol, off, chime, status, restart");
   logDetail("alarms, alarm <HH:MM|+min> [label], cancel <n|0>, light <on|off|blink|heartbeat>, face <name>");
   logDetail("wifi (scan), join <ssid>|<password>, forget <ssid>, setup (Wi-Fi setup network)");
   logDetail("checkin, heat, heatsim <C>, battery");
@@ -1237,6 +1276,7 @@ bool runSerialExtra(const String& line) {
   const String arg = sp > 0 ? line.substring(sp + 1) : "";
   JsonDocument args, out;
   if (cmd == "say") say(arg);
+  else if (cmd == "boot") bootTap();  // same as a BOOT tap (tests)
   else if (cmd == "alarms") {
     runTool("list_alarms", args.to<JsonObject>(), out);
     serializeJson(out, Serial);
@@ -1403,6 +1443,7 @@ void setup() {
   prefs.begin("buddy");
   volumeLevel = min((int)prefs.getUChar("volume", VOLUME_COUNT - 1), VOLUME_COUNT - 1);
   clk::begin();
+  if (!net::bg::begin()) Serial.println("[boot] background network task failed");
   net::begin();
   net::loadToken();
   portal::loadCustom();
@@ -1529,8 +1570,26 @@ void updateAmp() {
 }
 
 
+// Radio: while the screen sleeps it wakes every 3rd router beacon (~0.3 s)
+// instead of every one. A talk window turns power save off (openWindow).
+void updatePower() {
+  const bool busy = talk.open || ringing.on || portal::isOpen() || audio::playing() || !net::bg::idle() || WiFi.status() != WL_CONNECTED;
+  static int ps = -1;
+  if (talk.open || WiFi.status() != WL_CONNECTED) { ps = -1; return; }  // talk: power save off
+  const int want = face.asleep() && !busy ? WIFI_PS_MAX_MODEM : WIFI_PS_MIN_MODEM;
+  if (want != ps) {
+    WiFi.setSleep((wifi_ps_type_t)want);
+    static bool saidDeep = false;  // logged when the screen falls asleep or wakes, not around every poll
+    if (face.asleep() != saidDeep) {
+      saidDeep = face.asleep();
+      logDetail("wifi power save %s", saidDeep ? "deep (every 3rd beacon)" : "light");
+    }
+    ps = want;
+  }
+}
+
 void updateScreen() {
-  const bool busy = talk.open || ringing.on || portal::isOpen() || acct.status == "linking" || audio::playing();
+  const bool busy = talk.open || ringing.on || portal::isOpen() || acct.status == "linking" || audio::playing() || !net::bg::idle();
   if (busy) activity();
   bool sleep = false;
   if (screenMode == 2) sleep = !busy;
@@ -1569,16 +1628,26 @@ void loop() {
 
   updateAmp();  // before the jobs below: they block, and a chime queued above must be heard
 
-  // Background jobs only while not talking (each blocks for a second or two).
-  if (online && !talk.open && !ringing.on) {
+  // Background jobs: the HTTPS part runs on the bgnet task (never blocks
+  // here); answers are handled in this loop. New ones only while not talking.
+  {
+    int kind, code;
+    String body;
+    if (net::bg::take(kind, code, body)) {
+      if (kind == JOB_CHECKIN) checkInDone(code, body);
+      else if (kind == JOB_COMMANDS) pollCommandsDone(code, body);
+    }
+  }
+  if (online && !talk.open && !ringing.on && net::bg::idle()) {
     // Just linked and waiting for a plan: check in often, so Buddy hears of it soon.
     const bool waitingForPlan = acct.access == "unpaid" && acct.linkedMs && millis() - acct.linkedMs < PLAN_WAIT_MS;
     if (acct.code.length()) sendPairCode();
     else if (checkinSoon || millis() - lastCheckinMs > (waitingForPlan ? PLAN_WAIT_CHECKIN_MS : CHECKIN_EVERY_MS)) checkIn();
-    else if (millis() - lastCommandsMs > COMMANDS_EVERY_MS) pollCommands();
+    else if (millis() - lastCommandsMs > (face.asleep() ? COMMANDS_ASLEEP_MS : COMMANDS_EVERY_MS)) pollCommands();
   }
 
   updateScreen();
+  updatePower();
 
   switch (bootKey.press()) {
     case Button::Short:
@@ -1609,5 +1678,5 @@ void loop() {
   readSerialCommand();
 
   face.setWindow(windowLeft());
-  delay(1);
+  delay(talk.open || audio::playing() ? 1 : 5);  // idle: fewer wake-ups (BOOT is read by a timer)
 }

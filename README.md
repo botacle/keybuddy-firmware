@@ -73,6 +73,8 @@ arduino-cli lib install ArduinoJson@7.4.3 U8g2@2.36.19 WebSockets@2.7.2
 ./flash.sh
 ```
 
+`flash.sh` first runs `tools/patch_libs.py`, which makes two small fixes to the WebSockets library so a weak Wi-Fi link can't freeze Buddy. If you build in the Arduino IDE instead, run `python3 tools/patch_libs.py` once after installing the libraries.
+
 ### Updates
 This DIY firmware does **not** update over the air. When a new release comes out, use the same build and upload procedure. Keep the partition layout and leave flash erasure disabled to preserve settings. Writing a merged factory image at address 0x0 overwrites saved Wi-Fi networks and the device identity.
 
@@ -90,7 +92,7 @@ Hold BOOT for 3 seconds to open the setup page again.
 ## Buttons
 | Button | Tap | Hold |
 |---|---|---|
-| **BOOT** (on the board) | Talk (tap again to stop) | 3 s: Wi-Fi setup |
+| **BOOT** (on the board) | Talk. While Buddy speaks: it stops and listens (your turn, same conversation). Otherwise: end the talk. The screen shows what each tap did (TALK, YOUR TURN, END TALK). | 3 s: Wi-Fi setup |
 | **Your button** | Volume: low / mid / high | 2 s: sleep (hold again to wake) |
 
 ## Privacy and security
@@ -102,7 +104,7 @@ Hold BOOT for 3 seconds to open the setup page again.
 Found a security problem? See [SECURITY.md](SECURITY.md).
 
 ## Serial monitor
-Run `./monitor.sh` (115200 baud), then type `help`. Useful commands: `status`, `wifi`, `setup`, `checkin`, `soundtest` (checks the speaker and mic), `scan` (finds the OLED), `face <name>`.
+Run `./monitor.sh` (115200 baud), then type `help`. Useful commands: `boot` (same as a BOOT tap), `status`, `wifi`, `setup`, `checkin`, `soundtest` (checks the speaker and mic), `scan` (finds the OLED), `face <name>`.
 
 ## Contributing
 Bug reports and ideas are welcome in **Issues**. Building your own robot? Read **[Build your own robot on Botacle](docs/BUILD_YOUR_OWN.md)**.

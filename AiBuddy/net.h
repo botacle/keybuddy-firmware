@@ -10,6 +10,7 @@
 #pragma once
 
 #include <WiFi.h>
+#include <atomic>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
@@ -236,11 +237,13 @@ bool tryJoin(const String& ssid, const String& pass) {
 
 // GET or POST (body = JPEG) to the server. Returns the HTTP status (or a
 // negative error); the reply text goes to `reply`.
-int request(const String& path, String& reply, const uint8_t* jpeg = nullptr, size_t len = 0) {
+int request(const String& path, String& reply, const uint8_t* jpeg = nullptr, size_t len = 0, uint32_t timeoutMs = 15000) {
   WiFiClientSecure client;
   secure(client);
+  if (timeoutMs < 12000) client.setHandshakeTimeout(max(3UL, (unsigned long)timeoutMs / 1000));
   HTTPClient http;
-  http.setTimeout(15000);
+  http.setTimeout(timeoutMs);
+  http.setConnectTimeout(min(timeoutMs, 5000UL));
   if (!http.begin(client, String("https://") + SERVER_HOST + path)) return -1;
   http.addHeader("Authorization", bearer());
   int status;
@@ -270,6 +273,62 @@ int postJson(const String& path, const String& json, String& reply) {
   http.end();
   return status;
 }
+
+// Background HTTPS: check-ins and command polls run on their own
+// task, so loop() (buttons, the countdown bar, alarms) never waits for the
+// network. One request at a time; loop() starts it and takes the answer.
+// Up to 2.10.x a poll every 20 s blocked loop() for 1-27 s, and a BOOT tap
+// made then opened the talk window only afterwards.
+namespace bg {
+std::atomic<int> state{0};  // 0 free, 1 on the line, 2 answer waiting
+int kind = 0, code = 0;
+String path, body;
+SemaphoreHandle_t go = nullptr;
+uint32_t startedMs = 0, tookMs = 0;
+
+void task(void*) {
+  for (;;) {
+    xSemaphoreTake(go, portMAX_DELAY);
+    String reply;
+    const uint32_t t0 = millis();
+    const int status = request(path, reply, nullptr, 0, BG_HTTP_TIMEOUT_MS);
+    tookMs = millis() - t0;
+    body = reply;
+    code = status;
+    state.store(2);
+  }
+}
+
+bool begin() {
+  go = xSemaphoreCreateBinary();
+  // Core 1 next to loop(), same priority: Wi-Fi runs on core 0.
+  return go && xTaskCreatePinnedToCore(task, "bgnet", 12288, nullptr, 1, nullptr, 1) == pdPASS;
+}
+
+bool busy() { return state.load() == 1; }
+bool idle() { return state.load() == 0; }
+
+bool start(int what, const String& where) {
+  if (!go || state.load() != 0) return false;
+  kind = what;
+  path = where;
+  startedMs = millis();
+  state.store(1);
+  xSemaphoreGive(go);
+  return true;
+}
+
+// The answer, once (false while none is waiting).
+bool take(int& what, int& status, String& reply) {
+  if (state.load() != 2) return false;
+  what = kind;
+  status = code;
+  reply = body;
+  body = "";
+  state.store(0);
+  return true;
+}
+}  // namespace bg
 
 // Registers this robot once (POST /v1/device/register).
 // true when it is registered.
