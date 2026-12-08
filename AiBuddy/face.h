@@ -1,15 +1,18 @@
 // OLED screen (128x64), drawn by its own task at ~40 fps so Wi-Fi work
-// never makes it stutter.
+// never makes it stutter. No border: the eyes use the whole screen.
 //
 //   eyes        one look per mood; every change eases in smoothly
-//   frame       a border around the screen while the talk window is open,
-//               with a bar that shrinks as the window's time runs out
-//   bottom line the latest event (long text scrolls)
-//   expression  happy, sad, love... over the eyes: for a while (set_face),
-//               or as the resting look (characters, the pet's mood)
-//   overlay     a full screen of text for a while (Wi-Fi list, updates)
+//   expression  happy, sad, love... (faces.h): for a while (set_face),
+//               or as the resting look (characters)
+//   bottom area under the eyes, one thing at a time, highest first:
+//               talking wave > listening bar > thinking dots >
+//               text (events, what you said, Buddy's reply; ~6 s, long
+//               text scrolls) > the expression's resting mouth.
+//               While text shows, the eyes move up a little.
+//   window      a thin bar on the top edge while the talk window is open,
+//               shrinking as its time runs out
+//   overlay     a full screen of text for a while (Wi-Fi settings, updates)
 //
-// The Charm eyes animation will replace these eyes later; the moods stay.
 #pragma once
 
 #include <U8g2lib.h>
@@ -147,21 +150,25 @@ class Face {
   char event_[128] = "";
   bool eventChanged_ = false;
 
+
   // Animated values: `cur` eases toward `target` every frame.
   struct Look {
     float dx = 0, dy = 0;   // where the eyes look
-    float w = 24, h = 3;    // eye size
-    float mouth = 0;        // mouth height (0 = none)
-    float window = 0;       // countdown bar width
+    float w = 32, h = 25;   // eye size
+    float speak = 0;        // talking wave, 0..1
+    float mic = 0;          // listening bar, 0..1
+    float window = 0;       // talk-window bar width
+    float lift = 0;         // 1 = eyes moved up for a text
+    float mouth = 0;        // 1 = the expression's mouth fully in
   };
   Look cur_;
+  float waveBars_[9] = {};
   float lookX_ = 0, lookY_ = 0;   // idle glances
   uint32_t nextGlance_ = 0;
   uint32_t blinkAt_ = 2000;
   Mood shownMood_ = Mood::Offline;
   uint32_t moodSince_ = 0;
-  char shownEvent_[128] = "";
-  uint32_t eventSince_ = 0;
+  screen::BottomArea bottom_;
   uint8_t sent_[128 * 64 / 8] = {};  // last frame sent to the screen
 
   static void task(void* self) {
@@ -195,40 +202,65 @@ class Face {
       shownMood_ = mood;
       moodSince_ = now;
     }
+    const bool speaking = mood == Mood::Speaking, hearing = mood == Mood::Hearing, thinking = mood == Mood::Thinking;
+
+    char event[sizeof(event_)];
+    bool newEvent = false;
     portENTER_CRITICAL(&textLock_);
     if (eventChanged_) {
-      memcpy(shownEvent_, event_, sizeof(shownEvent_));
+      memcpy(event, event_, sizeof(event));
       eventChanged_ = false;
-      eventSince_ = now;
+      newEvent = true;
     }
     portEXIT_CRITICAL(&textLock_);
+    if (newEvent) bottom_.add(event, speaking || hearing || thinking);
+    const screen::Bottom area = bottom_.pick(now, speaking, hearing, thinking);
 
-    const Look target = targetFor(mood, now);
-    const float rate = 0.25f;  // per frame at 40 fps: settles in ~150 ms
+    Look target = targetFor(mood, now);
+    target.lift = area == screen::Bottom::Text ? 1 : 0;
+    const float rate = 0.22f;  // per frame at 40 fps: settles in ~150 ms
     cur_.dx = ease(cur_.dx, target.dx, rate);
     cur_.dy = ease(cur_.dy, target.dy, rate);
     cur_.w = ease(cur_.w, target.w, rate);
-    cur_.h = ease(cur_.h, target.h, rate);
-    cur_.mouth = ease(cur_.mouth, target.mouth, 0.45f);
+    cur_.h = ease(cur_.h, target.h, 0.24f);
+    cur_.speak = ease(cur_.speak, target.speak, 0.38f);
+    cur_.mic = ease(cur_.mic, target.mic, 0.35f);
     cur_.window = ease(cur_.window, target.window, 0.2f);
+    cur_.lift = ease(cur_.lift, target.lift, 0.25f);
+    // The mouth leaves at once (never under the wave or a text) and slides back in.
+    cur_.mouth = area == screen::Bottom::Mouth ? ease(cur_.mouth, 1, 0.2f) : 0;
+    if (area != screen::Bottom::Wave) memset(waveBars_, 0, sizeof(waveBars_));
 
     oled_->clearBuffer();
     if (now < overlayUntil_.load()) {
-      overlay();
+      char text[sizeof(overlay_)];
+      portENTER_CRITICAL(&textLock_);
+      memcpy(text, overlay_, sizeof(text));
+      portEXIT_CRITICAL(&textLock_);
+      screen::overlay(*oled_, text);
     } else {
-    // Short look > the face the user asked for > the resting look.
-    const bool held = held_.load() && (heldForever_.load() || (int32_t)(heldUntil_.load() - now) > 0);
-    const int expr = (int32_t)(exprUntil_.load() - now) > 0 ? expr_.load() : held ? held_.load() : baseExpr_.load();
-    // A held face stays on in every mood but an error (thinking dots go over it).
-    const bool showsExpr = expr != 0 && mood != Mood::Error &&
-                           (held || (mood != Mood::Thinking && mood != Mood::Connecting));
-    if (mood == Mood::Error) crossEyes();
-    else if (showsExpr) expression((Expr)expr, blink(mood, now), now);
-    else eyes(cur_.h * blink(mood, now));
-    if (cur_.mouth > 0.5f) mouth(cur_.mouth);  // talking: a face's own mouth steps aside (faces.h)
-    if (mood == Mood::Thinking) dots(now - moodSince_);
-    if (window_.load() >= 0) windowFrame(cur_.window);
-    eventLine(now);
+      // Short look > the face the user asked for > the resting look.
+      const bool held = held_.load() && (heldForever_.load() || (int32_t)(heldUntil_.load() - now) > 0);
+      const int expr = (int32_t)(exprUntil_.load() - now) > 0 ? expr_.load() : held ? held_.load() : baseExpr_.load();
+      // A held face stays on in every mood but an error (thinking dots go under it).
+      const bool showsExpr = expr != 0 && mood != Mood::Error &&
+                             (held || (mood != Mood::Thinking && mood != Mood::Connecting));
+      const bool text = area == screen::Bottom::Text;
+      const int dx = (int)lroundf(cur_.dx), dy = (int)lroundf(cur_.dy - cur_.lift * 5);
+      if (text) oled_->setClipWindow(0, 0, 128, screen::TEXT_TOP - 2);  // eyes never touch the text
+      if (mood == Mood::Error) screen::crossEyes(*oled_);
+      else if (showsExpr) faces::draw(*oled_, (Expr)expr, dx, dy, blink(mood, now), now, cur_.mouth);
+      else screen::eyes(*oled_, cur_.w, cur_.h * blink(mood, now) * (1 - 0.15f * cur_.lift), dx, dy);
+      oled_->setMaxClipWindow();
+
+      switch (area) {
+        case screen::Bottom::Wave:   screen::wave(*oled_, waveBars_, cur_.speak, now); break;
+        case screen::Bottom::Listen: screen::listening(*oled_, cur_.mic, now); break;
+        case screen::Bottom::Dots:   screen::dots(*oled_, now - moodSince_); break;
+        case screen::Bottom::Text:   screen::text(*oled_, bottom_.text(), bottom_.shownMs(now)); break;
+        case screen::Bottom::Mouth:  break;  // drawn with the expression
+      }
+      if (window_.load() >= 0) screen::windowBar(*oled_, cur_.window);
     }
 
     // Most idle frames are identical (eyes resting between glances):
@@ -244,33 +276,37 @@ class Face {
     Look t;
     const float s = now / 1000.0f;
     const int window = window_.load();
-    t.window = window > 0 ? 120.0f * window / 1000 : 0;
+    t.window = window > 0 ? 124.0f * window / 1000 : 0;
 
     switch (mood) {
       case Mood::Offline:
-        t.h = 14; t.w = 20; t.dy = 2;
+        t.w = 26; t.h = 16; t.dy = 4;
         break;
       case Mood::Idle:
         glance(now);
-        t.h = 20; t.dx = lookX_; t.dy = lookY_;
+        t.h = 25; t.dx = lookX_; t.dy = lookY_;
         break;
       case Mood::Connecting:
-        t.h = 16; t.dx = sinf(s * 5.0f) * 10;        // scanning
+        t.w = 28; t.h = 18; t.dx = sinf(s * 5.0f) * 12;   // scanning
         break;
       case Mood::Waiting:
-        t.h = 24; t.w = 26;                          // window open: looking at you
+        t.w = 34; t.h = 28; t.dy = -2;                    // window open: looking at you
         break;
-      case Mood::Hearing:
-        t.h = 24 + audio::micLevel.load() / 24.0f;   // eyes swell with your voice
-        t.w = 26; t.dy = -1;
+      case Mood::Hearing: {
+        const float level = min(1.0f, audio::micLevel.load() / 180.0f);
+        t.w = 34; t.h = 27 + level * 5; t.dy = -3;       // eyes swell with your voice
+        t.mic = 0.25f + level * 0.75f;
         break;
+      }
       case Mood::Thinking:
-        t.h = 14; t.dx = 9 + sinf(s * 2.0f) * 3; t.dy = -7;
+        t.w = 30; t.h = 18; t.dx = 8 + sinf(s * 2.4f) * 3.5f; t.dy = -7;
         break;
-      case Mood::Speaking:
-        t.h = 18; t.dy = -4;
-        t.mouth = 2 + audio::speakLevel.load() / 32.0f;
+      case Mood::Speaking: {
+        const float level = min(1.0f, audio::speakLevel.load() / 160.0f);
+        t.h = 22; t.dy = -5;
+        t.speak = 0.35f + level * 0.65f;
         break;
+      }
       case Mood::Error:
         break;
     }
@@ -281,9 +317,9 @@ class Face {
   void glance(uint32_t now) {
     if (now < nextGlance_) return;
     const int pick = esp_random() % 4;
-    lookX_ = pick == 0 ? 0 : (int)(esp_random() % 17) - 8;
+    lookX_ = pick == 0 ? 0 : (int)(esp_random() % 19) - 9;
     lookY_ = pick == 0 ? 0 : (int)(esp_random() % 7) - 3;
-    nextGlance_ = now + 1200 + esp_random() % 2500;
+    nextGlance_ = now + 1300 + esp_random() % 2600;
   }
 
   // Multiplier for eye height: a quick 150 ms close-and-open every few seconds.
@@ -293,94 +329,5 @@ class Face {
     if (now < blinkAt_) return 1;
     const float p = (now - blinkAt_) / 150.0f;
     return 1 - 0.85f * sinf(p * PI);
-  }
-
-  void eyes(float h) {
-    const int w = (int)(cur_.w + 0.5f);
-    const int height = max(3, (int)(h + 0.5f));
-    const int cy = 25 + (int)lroundf(cur_.dy);
-    const int r = min(7, max(1, height / 2 - 1));
-    for (int cx : {40, 88}) {
-      oled_->drawRBox(cx + (int)lroundf(cur_.dx) - w / 2, cy - height / 2, w, height, r);
-    }
-  }
-
-  // The eyes with an expression. Eye centres x 40 and 88, y ~25.
-  void expression(Expr e, float blinkMul, uint32_t now) {
-    faces::draw(*oled_, e, (int)lroundf(cur_.dx), (int)lroundf(cur_.dy), blinkMul, now, cur_.mouth > 0.5f);
-  }
-
-  // Title + lines of text over the whole screen.
-  void overlay() {
-    char text[200];
-    portENTER_CRITICAL(&textLock_);
-    memcpy(text, overlay_, sizeof(text));
-    portEXIT_CRITICAL(&textLock_);
-    oled_->setFont(u8g2_font_6x10_tr);
-    int y = 9;
-    char* line = strtok(text, "\n");
-    bool title = true;
-    while (line && y <= 64) {
-      if (line[0] == '#' && !title) {
-        oled_->setFont(u8g2_font_10x20_tr);
-        oled_->drawStr((128 - oled_->getStrWidth(line + 1)) / 2, y + 9, line + 1);
-        oled_->setFont(u8g2_font_6x10_tr);
-        y += 20;
-        line = strtok(nullptr, "\n");
-        continue;
-      }
-      oled_->drawStr(title ? 2 : 4, y, line);
-      if (title) oled_->drawHLine(0, y + 2, 128);
-      y += title ? 13 : 10;
-      title = false;
-      line = strtok(nullptr, "\n");
-    }
-  }
-
-  void crossEyes() {
-    for (int cx : {40, 88}) {
-      oled_->drawLine(cx - 8, 17, cx + 8, 33);
-      oled_->drawLine(cx + 8, 17, cx - 8, 33);
-    }
-  }
-
-  void mouth(float h) {
-    const int height = max(2, (int)(h + 0.5f));
-    oled_->drawRBox(52, 43 - height / 2, 24, height, height > 4 ? 2 : 0);
-  }
-
-  void dots(uint32_t t) {
-    for (int i = 0; i < 3; i++) {
-      const float phase = t / 300.0f - i * 0.6f;
-      const int lift = (int)(max(0.0f, sinf(phase)) * 3);
-      oled_->drawDisc(56 + i * 8, 44 - lift, 2);
-    }
-  }
-
-  // Border while the talk window is open; the bottom bar is the time left.
-  void windowFrame(float bar) {
-    oled_->drawRFrame(0, 0, 128, 64, 4);
-    oled_->drawBox(4, 51, (int)bar, 2);
-  }
-
-  // Latest event on the bottom line; scrolls if it is wider than the screen.
-  void eventLine(uint32_t now) {
-    oled_->setFont(u8g2_font_5x7_tr);
-    const int width = oled_->getStrWidth(shownEvent_);
-    const int room = 120;
-    int x = 4;
-    if (width > room) {
-      const uint32_t t = now - eventSince_;
-      const int travel = width + 30;  // gap before the text comes round again
-      const int offset = t < 1200 ? 0 : (int)((t - 1200) / 30) % travel;
-      x = 4 - offset;
-      oled_->setClipWindow(3, 54, 125, 63);
-      oled_->drawStr(x + travel, 61, shownEvent_);
-    } else {
-      x = (128 - width) / 2;
-      oled_->setClipWindow(3, 54, 125, 63);
-    }
-    oled_->drawStr(x, 61, shownEvent_);
-    oled_->setMaxClipWindow();
   }
 };

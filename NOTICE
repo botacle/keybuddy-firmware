@@ -1,4 +1,20 @@
-Required Notice: Copyright (c) 2026 Berk Erkolay (https://botacle.com)
-Licensor Line of Business: Botacle AI companion robots and the botacle.com AI service (https://botacle.com)
+Key Buddy DIY firmware
+Copyright (c) 2026 Berk Erkolay (https://botacle.com)
+Licensed under the MIT License (see LICENSE.md).
 
-Earlier revisions (including v2.9.0) contain Espressif ES7210 and ES8311 codec files in AiBuddy/src/codecs. Their file headers identify the copyright holders and Apache-2.0 license. See LICENSES/Apache-2.0.txt. Third-party components retain their own licenses.
+Scope: the MIT License covers the files in this repository only. The Botacle
+service the robot connects to (servers, AI prompts, voice pipeline, accounts and
+billing) is not part of this repository and is not licensed by it.
+
+Names and logos: "Botacle" and "Key Buddy" and their logos are trademarks of
+Botacle. The MIT License does not grant any right to use them. See TRADEMARKS.md.
+
+Third-party code: the firmware is built with the Arduino-ESP32 core and the
+ArduinoJson, U8g2 and WebSockets libraries, which keep their own licenses (some
+are LGPL-2.1; anyone distributing compiled binaries must meet those terms).
+Earlier revisions (including v2.9.0) contain Espressif ES7210 and ES8311 codec
+files in AiBuddy/src/codecs. Their file headers identify the copyright holders
+and the Apache-2.0 license. See LICENSES/Apache-2.0.txt.
+
+Earlier releases (up to and including v3.0.x) were published under the PolyForm
+Shield License 1.0.0. Releases from the switch to MIT onward are under MIT.

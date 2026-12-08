@@ -3,7 +3,7 @@
 #pragma once
 
 // The DIY firmware version (GitHub releases are tagged v<this>).
-#define FIRMWARE_VERSION "3.0.0"
+#define FIRMWARE_VERSION "3.0.3"
 #define FACE_HOLD_MS 42000          // a face asked for by voice stays this long (unless a time is said)
 
 // ---------------------------------------------------------------------------
@@ -84,6 +84,15 @@
 #define SAMPLE_RATE 16000
 #define FRAME_SAMPLES 320                               // 20 ms
 #define FRAME_BYTES (FRAME_SAMPLES * 2)
+// Mic uplink (3.0.3): sent ADPCM-compressed, MIC_SEND_MS per WebSocket frame,
+// and only when the socket has room, so a slow link never blocks the main loop
+// (before, the countdown bar froze and Buddy answered long after). Audio older
+// than MIC_MAX_LAG_MS is dropped (late words are worse than lost ones). If
+// nothing can be sent for UPLINK_STUCK_MS while you talk, the window closes
+// ("Wi-Fi too slow") instead of hanging.
+#define MIC_SEND_MS 40
+#define MIC_MAX_LAG_MS 700
+#define UPLINK_STUCK_MS 6000
 #define MIC_BUFFER_BYTES (SAMPLE_RATE * 2 * 2)          // 2 s: covers the connect time
 #define SPEAKER_BUFFER_BYTES (2 * 1024 * 1024)          // ~65 s of reply audio, in PSRAM
 #define PREBUFFER_MS 600                                // audio to collect before playing starts

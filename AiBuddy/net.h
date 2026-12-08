@@ -26,6 +26,7 @@ namespace net {
 // (root_certs.h), so nobody on the network can pose as the server and catch
 // this robot's secret. ALLOW_INSECURE_TLS (secrets.h, development only) turns it off.
 inline void secure(WiFiClientSecure& client) {
+  client.setHandshakeTimeout(12);  // seconds; the default 120 s froze Buddy on a stalled link
 #ifdef ALLOW_INSECURE_TLS
   client.setInsecure();
 #else

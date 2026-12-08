@@ -2,7 +2,9 @@
 
 ![Key Buddy by Botacle](docs/visuals/01_github_header_banner.png)
 
-**Key Buddy** is a small AI companion robot you can talk to. This is the source-available firmware for building your own: it runs on an ESP32-S3 board with a microphone, speaker and a tiny OLED face. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
+**[Website](https://botacle.com)** · [YouTube](https://www.youtube.com/@botacle) · [Instagram](https://www.instagram.com/botacleofficial/) · [X](https://x.com/botacleofficial) · [TikTok](https://www.tiktok.com/@botacle) · [LinkedIn](https://www.linkedin.com/company/botacle/) · [Facebook](https://www.facebook.com/profile.php?id=61597083701200) · [Reddit](https://www.reddit.com/user/botacle/) · [Discord](https://discord.gg/DgcJ95b4z)
+
+**Key Buddy** is a small AI companion robot you can talk to. This is the open-source firmware for building your own: it runs on an ESP32-S3 board with a microphone, speaker and a tiny OLED face. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
 
 <!-- PHOTO: Buddy on a desk -->
 <!-- VIDEO: short demo (YouTube link) -->
@@ -103,7 +105,22 @@ Found a security problem? See [SECURITY.md](SECURITY.md).
 Run `./monitor.sh` (115200 baud), then type `help`. Useful commands: `status`, `wifi`, `setup`, `checkin`, `soundtest` (checks the speaker and mic), `scan` (finds the OLED), `face <name>`.
 
 ## Contributing
-Bug reports and ideas are welcome in **Issues**.
+Bug reports and ideas are welcome in **Issues**. Building your own robot? Read **[Build your own robot on Botacle](docs/BUILD_YOUR_OWN.md)**.
+
+## Follow Botacle
+Show us your build, ask questions and see what's coming next.
+
+| Where | Link |
+|---|---|
+| Discord (help and builds) | [discord.gg/DgcJ95b4z](https://discord.gg/DgcJ95b4z) |
+| YouTube | [@botacle](https://www.youtube.com/@botacle) |
+| Instagram | [@botacleofficial](https://www.instagram.com/botacleofficial/) |
+| X | [@botacleofficial](https://x.com/botacleofficial) |
+| TikTok | [@botacle](https://www.tiktok.com/@botacle) |
+| LinkedIn | [Botacle](https://www.linkedin.com/company/botacle/) |
+| Facebook | [Botacle](https://www.facebook.com/profile.php?id=61597083701200) |
+| Reddit | [u/botacle](https://www.reddit.com/user/botacle/) |
+| Website | [botacle.com](https://botacle.com) |
 
 ## License
-**[PolyForm Shield 1.0.0](LICENSE.md).** You may use, study, change and share this firmware, including in your own projects. You may **not** use it for a product or service that competes with Botacle, such as running it against your own paid AI server. See [NOTICE](NOTICE).
+**[MIT](LICENSE.md).** Use it, study it, change it and share it, including in projects you sell; just keep the copyright notice. The license covers this firmware only: the Botacle service it connects to is not part of this repository. It also gives no right to the Botacle or Key Buddy names and logos, so please name your own robot your own way (see [TRADEMARKS.md](TRADEMARKS.md)). Third-party notices are in [NOTICE](NOTICE).

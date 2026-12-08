@@ -81,9 +81,12 @@
 
 #include <WiFi.h>
 #include <WebSocketsClient.h>
+#include <lwip/sockets.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
 #include <esp_sleep.h>
+#include <esp_timer.h>
+#include <esp_task_wdt.h>
 #include <driver/rtc_io.h>
 
 #include "config.h"
@@ -96,7 +99,23 @@
 #include "net.h"
 #include "portal.h"
 
-WebSocketsClient ws;
+// The talk WebSocket, plus a look at its socket. canSend(): the TCP send
+// buffer has room, so a mic frame goes out without waiting. A blocked send
+// used to freeze loop() for seconds on a slow link or phone hotspot.
+class TalkSocket : public WebSocketsClient {
+ public:
+  bool canSend() {
+    if (!_client.tcp) return false;
+    const int fd = _client.tcp->fd();
+    if (fd < 0) return false;
+    fd_set w;
+    FD_ZERO(&w);
+    FD_SET(fd, &w);
+    timeval none = {0, 0};
+    return select(fd + 1, nullptr, &w, nullptr, &none) > 0;
+  }
+};
+TalkSocket ws;
 Face face;
 
 // The package from the website (its name, for the setup page; "" = none).
@@ -117,7 +136,12 @@ struct {
   uint32_t replyStartMs = 0;
   String pendingText;                 // "say" typed before the window was ready
   bool typed = false;                 // a "say" window: mic muted (room noise would count as talk)
+  bool caughtUp = false;              // the words said while connecting were sent
+  uint32_t blockedSince = 0;          // the uplink has had no room since then (0 = fine)
+  uint32_t droppedMs = 0, blockedMs = 0;  // mic audio dropped as too late; time the uplink was full
+  uint32_t sentFrames = 0, sentBytes = 0; // mic frames sent this window
 } talk;
+audio::AdpcmEncoder micEncoder;
 
 // Things that wait until Buddy has finished speaking (they drop the
 // connection): joining another Wi-Fi (serial "join").
@@ -240,7 +264,11 @@ void openWindow() {
   setMood(Mood::Connecting);
 
   String path = "/v1/session?device=" + net::deviceId();
-  path += "&codec=adpcm";  // reply audio at a quarter of the bytes
+  path += "&codec=adpcm&mic=adpcm";  // reply and mic audio at a quarter of the bytes
+  talk.caughtUp = false;
+  talk.blockedSince = talk.droppedMs = talk.blockedMs = 0;
+  talk.sentFrames = talk.sentBytes = 0;
+  micEncoder.reset();
   if (pendingCheckin) {  // opened by Buddy itself: it speaks first about the task
     path += "&checkin=" + String(pendingCheckin);
     pendingCheckin = 0;
@@ -262,6 +290,8 @@ void openWindow() {
 void closeWindow(const char* reason) {
   if (!talk.open) return;
   const bool talked = talk.ready;
+  logDetail("uplink: %u frames, %u KB; %u ms full, %u ms dropped as too late", talk.sentFrames, talk.sentBytes / 1024,
+            talk.blockedMs, talk.droppedMs);
   talk.open = false;
   talk.ready = false;
   talk.replyEnded = false;
@@ -292,8 +322,73 @@ float windowLeft() {
   return 1.0f - min(1.0f, (millis() - talk.lastTalkMs) / (float)TALK_WINDOW_MS);
 }
 
+// Mic audio out, MIC_SEND_MS per WebSocket frame, ADPCM. Never waits for the
+// network: a frame goes out only when the socket has room. While the speaker
+// plays, mic audio is dropped, not sent: Buddy never hears (and answers)
+// itself, and the link is free for the reply coming in.
+void sendMic() {
+  static int16_t pcm[SAMPLE_RATE * MIC_SEND_MS / 1000];
+  static uint8_t packed[4 + sizeof(pcm) / 4 + 1];
+  constexpr size_t CHUNK = sizeof(pcm);
+  constexpr size_t MAX_LAG = SAMPLE_RATE * 2 * MIC_MAX_LAG_MS / 1000;
+  while (talk.ready && !talk.closeReason) {
+    size_t have = xStreamBufferBytesAvailable(audio::micBuffer);
+    // Behind (the link paused): keep only the newest MIC_MAX_LAG_MS, once the
+    // words said while connecting have gone out (caughtUp).
+    if (talk.caughtUp && have > MAX_LAG) {
+      size_t drop = (have - MAX_LAG) & ~(size_t)1;
+      talk.droppedMs += drop / (SAMPLE_RATE * 2 / 1000);
+      while (drop) {
+        const size_t n = xStreamBufferReceive(audio::micBuffer, pcm, min(drop, CHUNK), 0);
+        if (!n) break;
+        drop -= n;
+      }
+      have = xStreamBufferBytesAvailable(audio::micBuffer);
+    }
+    if (have < CHUNK) {
+      talk.caughtUp = true;
+      break;
+    }
+    if (audio::playing()) {
+      // Buddy is talking: nothing is sent, so the uplink is not stuck (a
+      // block from just before the reply must not close the window mid-answer).
+      if (talk.blockedSince) {
+        talk.blockedMs += millis() - talk.blockedSince;
+        talk.blockedSince = 0;
+      }
+      xStreamBufferReceive(audio::micBuffer, pcm, CHUNK, 0);
+      continue;
+    }
+    if (!ws.canSend()) {
+      if (!talk.blockedSince) talk.blockedSince = millis();
+      break;
+    }
+    if (talk.blockedSince) {
+      talk.blockedMs += millis() - talk.blockedSince;
+      talk.blockedSince = 0;
+    }
+    xStreamBufferReceive(audio::micBuffer, pcm, CHUNK, 0);
+    if (talk.typed) memset(pcm, 0, CHUNK);
+    const size_t n = micEncoder.encode(pcm, CHUNK / 2, packed);
+    if (ws.sendBIN(packed, n)) {
+      talk.sentFrames++;
+      talk.sentBytes += n;
+    }
+  }
+  // Nothing has gone out for a long time: the link is gone or useless. Say so
+  // and close, instead of looking like Buddy is listening.
+  if (talk.blockedSince && !audio::playing() && millis() - talk.blockedSince > UPLINK_STUCK_MS && !talk.closeReason) {
+    talk.closeReason = "Wi-Fi too slow, tap BOOT to try again";
+  }
+}
+
 void updateWindow() {
   if (!talk.open) return;
+  // Before ws.loop(): after a drop, ws.loop() would start a new connection.
+  if (talk.closeReason) {
+    closeWindow(talk.closeReason);
+    return;
+  }
   ws.loop();
   if (!talk.open) return;  // closed from inside a callback
 
@@ -311,15 +406,7 @@ void updateWindow() {
     photoFailed("this Buddy has no camera");
   }
 
-  // Mic audio out, 20 ms per WebSocket frame. While the speaker plays it
-  // is dropped, not sent: Buddy never hears (and answers) itself, and the
-  // link is free for the reply coming in. The server fills the gap.
-  static uint8_t frame[FRAME_BYTES];
-  while (talk.ready && xStreamBufferBytesAvailable(audio::micBuffer) >= FRAME_BYTES) {
-    xStreamBufferReceive(audio::micBuffer, frame, FRAME_BYTES, 0);
-    if (talk.typed) memset(frame, 0, FRAME_BYTES);
-    if (!audio::playing()) ws.sendBIN(frame, FRAME_BYTES);
-  }
+  sendMic();
 
   // The server sent the whole reply; tell it once the speaker is done.
   if (talk.replyEnded && !audio::playing()) {
@@ -435,6 +522,11 @@ void onWebSocket(WStype_t type, uint8_t* payload, size_t len) {
   switch (type) {
     case WStype_CONNECTED:
       logEvent("WS", "connected");
+      // One connection per window. Left to itself the library reconnects
+      // 100 ms after a drop, inside ws.loop(), and a TLS handshake on a
+      // stalled link blocks up to 120 s: Buddy froze mid-talk and even PWR
+      // did nothing. A drop closes the window instead.
+      ws.setReconnectInterval(24UL * 3600 * 1000);
       break;
     case WStype_DISCONNECTED:
       // One connection per window: never retry, close the window instead.
@@ -839,58 +931,115 @@ void updateHeat() {
 // Buttons and serial commands
 // ---------------------------------------------------------------------------
 
-// Debounced button. tapped() is true once per press (on press). For two
-// actions on one button, press() reports a Short press on release, or a
-// Long one once it has been held long enough. A button already held at boot
-// (PWR, when it is used to switch on) only counts after a release.
+// Debounced button, read every 5 ms by a timer (sampleButtons), not by
+// loop(): loop() blocks for seconds at a time (a check-in or command poll is
+// an HTTPS call of up to 15 s), and a quick BOOT tap made while it was
+// blocked was never seen. Presses are remembered and handled as soon as
+// loop() comes round. A pin of -1 means the button is not wired.
+//
+// press() reports a Short press on release, or a Long one once it has been
+// held long enough. A button already held at boot (PWR, when it is used to
+// switch on) only counts after a release.
 class Button {
  public:
   enum Press { None, Short, Long };
 
-  explicit Button(int pin) : pin_(pin) {}
+  Button(int pin, uint32_t longMs) : pin_(pin), longMs_(longMs) {}
   void begin() {
     if (pin_ < 0) return;  // not wired
     pinMode(pin_, INPUT_PULLUP);
-    wasDown_ = digitalRead(pin_) == LOW;
-    longDone_ = wasDown_;
+    down_ = digitalRead(pin_) == LOW;
+    longDone_ = down_;
   }
-  bool tapped() { return changed() && wasDown_; }
 
-  Press press(uint32_t longMs) {
-    if (changed()) {
-      if (wasDown_) {
-        pressedMs_ = millis();
+  // Timer task only.
+  void sample(uint32_t now) {
+    if (pin_ < 0) return;
+    const bool down = digitalRead(pin_) == LOW;
+    if (down != down_ && now - changedMs_ >= 30) {
+      down_ = down;
+      changedMs_ = now;
+      if (down) {
+        pressedMs_ = now;
         longDone_ = false;
-        return None;
+      } else if (!longDone_) {
+        shorts_++;
       }
-      return longDone_ ? None : Short;  // released
-    }
-    if (wasDown_ && !longDone_ && millis() - pressedMs_ >= longMs) {
+    } else if (down_ && !longDone_ && now - pressedMs_ >= longMs_) {
       longDone_ = true;
+      longs_++;
+    }
+  }
+
+  // loop(): the press made since last time. Several taps made while loop()
+  // was blocked count as one (two would open and close the talk window).
+  Press press() {
+    const uint32_t longs = longs_, shorts = shorts_;
+    if (longs != longsSeen_) {
+      longsSeen_ = longs;
+      shortsSeen_ = shorts;
       return Long;
+    }
+    if (shorts != shortsSeen_) {
+      shortsSeen_ = shorts;
+      return Short;
     }
     return None;
   }
 
  private:
-  bool changed() {
-    if (pin_ < 0) return false;
-    const bool down = digitalRead(pin_) == LOW;
-    if (down == wasDown_ || millis() - changedMs_ < 30) return false;
-    wasDown_ = down;
-    changedMs_ = millis();
-    return true;
-  }
-
-  int pin_;
-  bool wasDown_ = false;
+  const int pin_;
+  const uint32_t longMs_;
+  bool down_ = false;
   bool longDone_ = false;  // the hold was reported (or began at boot)
   uint32_t changedMs_ = 0;
   uint32_t pressedMs_ = 0;
+  volatile uint32_t shorts_ = 0, longs_ = 0;  // written by the timer
+  uint32_t shortsSeen_ = 0, longsSeen_ = 0;
 };
 
-Button bootKey(PIN_BOOT_KEY);
-Button powerKey(PIN_POWER_KEY);
+Button bootKey(PIN_BOOT_KEY, 3000);
+Button powerKey(PIN_POWER_KEY, POWER_HOLD_MS);
+
+// loop() ran last at this time (it stamps it every pass).
+volatile uint32_t loopAliveMs = 0;
+void emergencyOff();
+
+void sampleButtons(void*) {
+  const uint32_t now = millis();
+  bootKey.sample(now);
+  powerKey.sample(now);
+  // PWR held while loop() is stuck (it would normally sleep after
+  // POWER_HOLD_MS): sleep from here, so PWR always works.
+  if (PIN_POWER_KEY < 0) return;
+  static uint32_t heldSince = 0;
+  static bool armed = false;
+  if (digitalRead(PIN_POWER_KEY) != LOW) {
+    heldSince = 0;
+    if (armed) emergencyOff();  // on release, so the release does not wake it at once
+    return;
+  }
+  if (!heldSince) heldSince = now;
+  if (!armed && now - heldSince >= POWER_HOLD_MS + 1000 && now - loopAliveMs > 2000) armed = true;
+}
+
+// If loop() is stuck this long, the chip restarts by itself instead of
+// staying frozen. Longest normal wait in loop(): an HTTPS call (12 s
+// handshake + 15 s timeout) or joining Wi-Fi (20 s).
+#define LOOP_WATCHDOG_S 60
+void startLoopWatchdog() {
+  const esp_task_wdt_config_t cfg = {.timeout_ms = LOOP_WATCHDOG_S * 1000, .idle_core_mask = 0, .trigger_panic = true};
+  if (esp_task_wdt_reconfigure(&cfg) != ESP_OK) esp_task_wdt_init(&cfg);
+  esp_task_wdt_add(nullptr);  // this task: setup() and loop()
+}
+
+// Starts the 5 ms button timer (after begin()).
+void startButtonTimer() {
+  static esp_timer_handle_t timer = nullptr;
+  if (timer) return;
+  const esp_timer_create_args_t args = {.callback = sampleButtons, .arg = nullptr, .dispatch_method = ESP_TIMER_TASK, .name = "buttons"};
+  if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_periodic(timer, 5000);
+}
 
 void toggleWindow() {
   if (talk.open) closeWindow("BOOT pressed");
@@ -926,6 +1075,12 @@ void sleepUntilPowerKey() {
     esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_POWER_KEY, 0);
   }
   esp_deep_sleep_start();
+}
+
+// Sleep from the button timer while loop() is stuck: no chime, no screen.
+void emergencyOff() {
+  Serial.println("[PWR] loop stuck: going to sleep from the button timer");
+  sleepUntilPowerKey();
 }
 
 void powerOff() {
@@ -1194,6 +1349,8 @@ void setup() {
   checkWakeHold();
   bootKey.begin();
   powerKey.begin();
+  startButtonTimer();
+  startLoopWatchdog();
   prefs.begin("buddy");
   volumeLevel = min((int)prefs.getUChar("volume", VOLUME_COUNT - 1), VOLUME_COUNT - 1);
   clk::begin();
@@ -1336,6 +1493,8 @@ void updateScreen() {
 }
 
 void loop() {
+  loopAliveMs = millis();
+  esp_task_wdt_reset();
   static bool online = false;
   if ((WiFi.status() == WL_CONNECTED) != online) {
     online = !online;
@@ -1372,7 +1531,7 @@ void loop() {
 
   updateScreen();
 
-  switch (bootKey.press(3000)) {
+  switch (bootKey.press()) {
     case Button::Short:
       activity();
       logEvent("BTN", "BOOT");
@@ -1388,7 +1547,7 @@ void loop() {
     default:
       break;
   }
-  switch (powerKey.press(POWER_HOLD_MS)) {
+  switch (powerKey.press()) {
     case Button::Short:
       activity();
       if (ringing.on) stopAlarm("PWR");
