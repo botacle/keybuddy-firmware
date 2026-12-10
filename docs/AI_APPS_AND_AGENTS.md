@@ -11,7 +11,7 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 ## What's new (December 2026)
 
 - **Connect a coding agent with one secret key.** Claude Code, Codex and Antigravity each have a page in the Console (**Coding agents**). Click **Make my secret key**, then paste one prompt into the agent's chat (or one line into the Terminal app). There is no sign-in page, so it also works where an agent can't open a browser. Each app has its own key, and you can replace or remove it at any time.
-- **Each buddy chooses which agents it speaks for.** With two buddies on one account, one can announce Claude Code and the other Codex. Every buddy has its own on/off switch per agent, its own quiet hours, and a main switch that silences every AI app on that buddy.
+- **Each buddy chooses which agents it speaks for.** With two buddies on one account, one can announce Claude Code and the other Codex. Every buddy has its own on/off switch per agent, optional quiet hours (off unless you turn them on in its Settings), and a main switch that silences every AI app on that buddy.
 - **The right buddy answers.** When an agent doesn't name a buddy, the one that announces that agent speaks. If several do, the agent asks you which one. If the buddy is offline, the agent is told so instead of being told the message is on its way.
 - **Knowledge and skills from your AI app.** Apps can now put documents into your buddy's Knowledge (text, PDF, Word, Excel or HTML), set up your own skills, start them, and read their history and goals. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
 - **Antigravity** has its own setup page, next to Claude Code and Codex.
@@ -71,8 +71,9 @@ Apps that support custom MCP connectors, such as Claude (web, desktop and mobile
 On each coding agent's page, the card **What <buddy> says for <agent>** belongs to that buddy only:
 
 - **<buddy> announces <agent>**: off means this buddy stays silent for that agent, even when the agent asks it to speak.
-- **Quiet hours** (for example `22-7`): messages wait for the buddy's next conversation.
 - **<buddy> may speak for any AI app**: the main switch for that buddy.
+
+Quiet hours are off unless you turn them on in the buddy's **Settings** and choose when they start and end. During them, messages from agents and AI apps aren't spoken: they wait as notifications.
 
 ## Good to know
 
