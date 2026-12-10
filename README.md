@@ -25,6 +25,9 @@ Each Buddy has its own page at botacle.com, where you can:
 - see its usage and manage its plan
 - change its settings
 
+## Use it from your AI apps and coding agents
+Your buddy also works with the AI apps and coding agents you already use, through the Botacle connector (`https://botacle.com/mcp`). Ask Claude Code, Codex or Antigravity to tell your buddy when the tests pass, have an AI app add a document to Buddy's Knowledge or set up a skill, or leave a request by voice and hear the answer. **New in December 2026:** each coding agent connects with one secret key from botacle.com (no sign-in page), and each buddy chooses which agents it speaks for. See **[Use Key Buddy from AI apps and coding agents](docs/AI_APPS_AND_AGENTS.md)**.
+
 ## Plans
 The AI runs on the Botacle service, so the robot needs an active plan to talk. The firmware holds no API keys. Every plan includes every model, voice and feature; plans differ only in how much you can talk each day. See **[botacle.com/plans](https://botacle.com/plans)** for the current plans and prices.
 
