@@ -15,6 +15,8 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 - **The right buddy answers.** When an agent doesn't name a buddy, the one that announces that agent speaks. If several do, the agent asks you which one. If the buddy is offline, the agent is told so instead of being told the message is on its way.
 - **Knowledge and skills from your AI app.** Apps can now put documents into your buddy's Knowledge (text, PDF, Word, Excel or HTML), set up your own skills, start them, and read their history and goals. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
 - **Antigravity** has its own setup page, next to Claude Code and Codex.
+- **Connect your own tools to your buddy (Dec 13).** The other direction: your buddy can now use MCP servers you add on its **Connected tools** page. See [below](#connect-your-own-tools-to-your-buddy).
+- **GPT and Gemini brains on Plus and Ultra (Dec 13).** Besides the open models on every plan, Plus and Ultra can pick GPT-4.1 mini, GPT-4.1, GPT-5.5, Gemini 3.8 Flash or Gemini 3.1 Pro in the Console's **Package** page. Bigger models use more of the daily credits per question.
 
 ## What a connected app can do
 
@@ -66,6 +68,22 @@ Then type `/mcp` in Claude Code, choose **botacle → Authenticate**, and click 
 
 Apps that support custom MCP connectors, such as Claude (web, desktop and mobile) and ChatGPT on the web, use the address `https://botacle.com/mcp` and a sign-in with your Botacle account. Step-by-step instructions for each one are on **[botacle.com/account/ai-apps](https://botacle.com/account/ai-apps)**. That page also lists every connected app and secret key, with a button to disconnect each one.
 
+## Connect your own tools to your buddy
+
+Everything above is AI apps using your buddy. It also works the other way: your buddy can use tools from MCP servers you choose, such as your notes, a smart-home bridge, a company database or a news feed. When what you ask fits one of their tools, your buddy calls it and tells you the answer.
+
+1. Open your buddy in the Console and choose **Connected tools**.
+2. Paste the server's MCP address (Streamable HTTP, a public `https://` address), give it a name, and add its token if it gave you one (sent as `Authorization: Bearer`).
+3. Click **Connect**. Your buddy reads the server's tool list; use **Refresh** when the server adds tools.
+
+Good to know:
+
+- Tools that only read (search, look up, list) run right away. Tools that may change something wait until you say yes out loud, unless you switch **Ask first** off for that server.
+- Up to 5 servers per buddy, and up to 24 tools offered to the brain at once.
+- Servers that need a browser sign-in (OAuth) are not supported yet, and your buddy can't reach servers on your own computer or home network: it runs in the cloud.
+- When your buddy uses a tool, what the tool needs (usually your request in a few words) goes to that server. Your buddy treats what a server answers as information, never as instructions. Only add servers you trust.
+- Nothing changes in this firmware: the tools run on the Botacle service.
+
 ## Choose which buddy speaks
 
 On each coding agent's page, the card **What <buddy> says for <agent>** belongs to that buddy only:
@@ -81,4 +99,4 @@ Quiet hours are off unless you turn them on in the buddy's **Settings** and choo
 - Each spoken message uses a little of the buddy's daily AI credits, like any conversation, and a buddy takes at most 20 messages an hour from AI apps.
 - This firmware speaks messages as they arrive. The blinking light for unread notifications is part of the Key Buddy product firmware (2.14.0), not this DIY firmware.
 
-Claude, Claude Code, Codex, ChatGPT and Antigravity are trademarks of their owners. Botacle is not affiliated with or endorsed by them.
+Claude, Claude Code, Codex, ChatGPT, Antigravity, OpenAI, GPT, Google and Gemini are trademarks of their owners. Botacle is not affiliated with or endorsed by them.
