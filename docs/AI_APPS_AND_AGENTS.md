@@ -15,7 +15,7 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 - **The right buddy answers.** When an agent doesn't name a buddy, the one that announces that agent speaks. If several do, the agent asks you which one. If the buddy is offline, the agent is told so instead of being told the message is on its way.
 - **Knowledge and skills from your AI app.** Apps can now put documents into your buddy's Knowledge (text, PDF, Word, Excel or HTML), set up your own skills, start them, and read their history and goals. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
 - **Antigravity** has its own setup page, next to Claude Code and Codex.
-- **Connect your own tools to your buddy (Dec 13).** The other direction: your buddy can now use MCP servers you add on its **Connected tools** page. See [below](#connect-your-own-tools-to-your-buddy).
+- **Connect your own tools to your buddy (Dec 13).** The other direction: your buddy can now use MCP servers you add on its **Tools** page. See [below](#connect-your-own-tools-to-your-buddy).
 - **GPT and Gemini brains on Plus and Ultra (Dec 13).** Besides the open models on every plan, Plus and Ultra can pick GPT-4.1 mini, GPT-4.1, Gemini 3.8 Flash or Gemini 3.1 Pro in the Console's **Package** page, and Ultra also GPT-5.5. Bigger models use more of the daily credits per question.
 
 ## What a connected app can do
@@ -72,8 +72,9 @@ Apps that support custom MCP connectors, such as Claude (web, desktop and mobile
 
 Everything above is AI apps using your buddy. It also works the other way: your buddy can use tools from MCP servers you choose, such as your notes, a smart-home bridge, a company database or a news feed. When what you ask fits one of their tools, your buddy calls it and tells you the answer.
 
-1. Open your buddy in the Console and choose **Connected tools**.
-2. Paste the server's MCP address (Streamable HTTP, a public `https://` address), give it a name, and add its token if it gave you one (sent as `Authorization: Bearer`).
+1. Open your buddy in the Console and choose **Tools**.
+   To try it first, click **Add this server** on the example: a free public news server ([Pure Report](https://pure.report), `https://pure.report/mcp`, no token). Then ask your buddy "What's in the news today?"
+2. Or paste the server's MCP address (Streamable HTTP, a public `https://` address), give it a name, and add its token if it gave you one (sent as `Authorization: Bearer`).
 3. Click **Connect**. Your buddy reads the server's tool list; use **Refresh** when the server adds tools.
 
 Good to know:
