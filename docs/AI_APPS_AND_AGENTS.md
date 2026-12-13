@@ -16,7 +16,7 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 - **Knowledge and skills from your AI app.** Apps can now put documents into your buddy's Knowledge (text, PDF, Word, Excel or HTML), set up your own skills, start them, and read their history and goals. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
 - **Antigravity** has its own setup page, next to Claude Code and Codex.
 - **Connect your own tools to your buddy (Dec 13).** The other direction: your buddy can now use MCP servers you add on its **Connected tools** page. See [below](#connect-your-own-tools-to-your-buddy).
-- **GPT and Gemini brains on Plus and Ultra (Dec 13).** Besides the open models on every plan, Plus and Ultra can pick GPT-4.1 mini, GPT-4.1, GPT-5.5, Gemini 3.8 Flash or Gemini 3.1 Pro in the Console's **Package** page. Bigger models use more of the daily credits per question.
+- **GPT and Gemini brains on Plus and Ultra (Dec 13).** Besides the open models on every plan, Plus and Ultra can pick GPT-4.1 mini, GPT-4.1, Gemini 3.8 Flash or Gemini 3.1 Pro in the Console's **Package** page, and Ultra also GPT-5.5. Bigger models use more of the daily credits per question.
 
 ## What a connected app can do
 

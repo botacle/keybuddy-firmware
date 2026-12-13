@@ -29,7 +29,7 @@ Each Buddy has its own page at botacle.com, where you can:
 Your buddy also works with the AI apps and coding agents you already use, through the Botacle connector (`https://botacle.com/mcp`). Ask Claude Code, Codex or Antigravity to tell your buddy when the tests pass, have an AI app add a document to Buddy's Knowledge or set up a skill, or leave a request by voice and hear the answer. **New in December 2026:** each coding agent connects with one secret key from botacle.com (no sign-in page), and each buddy chooses which agents it speaks for. See **[Use Key Buddy from AI apps and coding agents](docs/AI_APPS_AND_AGENTS.md)**.
 
 ## Plans
-The AI runs on the Botacle service, so the robot needs an active plan to talk. The firmware holds no API keys. Every plan includes every voice and feature and the open-model brains (Gemma, GPT-OSS, GLM, DeepSeek); Plus and Ultra add OpenAI's GPT-4.1 and GPT-5.5 and Google's Gemini. Plans also differ in how much you can talk each day. See **[botacle.com/plans](https://botacle.com/plans)** for the current plans and prices.
+The AI runs on the Botacle service, so the robot needs an active plan to talk. The firmware holds no API keys. Every plan includes every voice and feature and the open-model brains (Gemma, GPT-OSS, GLM, DeepSeek); Plus and Ultra add OpenAI's GPT-4.1 and Google's Gemini, and Ultra also has GPT-5.5. Plans also differ in how much you can talk each day. See **[botacle.com/plans](https://botacle.com/plans)** for the current plans and prices.
 
 You can also connect your own tools (MCP servers) to a buddy in the Console, so it can use them when you talk to it: see [docs/AI_APPS_AND_AGENTS.md](docs/AI_APPS_AND_AGENTS.md#connect-your-own-tools-to-your-buddy).
 
