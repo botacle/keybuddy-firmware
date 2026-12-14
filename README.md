@@ -4,7 +4,7 @@
 
 **[Website](https://botacle.com)** · [YouTube](https://www.youtube.com/@botacle) · [Instagram](https://www.instagram.com/botacleofficial/) · [X](https://x.com/botacleofficial) · [TikTok](https://www.tiktok.com/@botacle) · [LinkedIn](https://www.linkedin.com/company/botacle/) · [Facebook](https://www.facebook.com/profile.php?id=61597083701200) · [Reddit](https://www.reddit.com/user/botacle/) · [Discord](https://discord.gg/DgcJ95b4z)
 
-**Key Buddy** is a small AI companion robot you can talk to. This is the open-source firmware for building your own: it runs on an ESP32-S3 board with a microphone, speaker and a tiny OLED face. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
+**Key Buddy** is a small AI companion robot you can talk to. This is the open-source firmware for building your own, plus the 3D-printable case. The easiest build is a **Waveshare ESP32-S3 board in a printed Key Buddy case**; you can also wire one from separate parts. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
 
 <!-- PHOTO: Buddy on a desk -->
 <!-- VIDEO: short demo (YouTube link) -->
@@ -33,7 +33,35 @@ The AI runs on the Botacle service, so the robot needs an active plan to talk. T
 
 You can also connect your own tools (MCP servers) to a buddy in the Console, so it can use them when you talk to it: see [docs/AI_APPS_AND_AGENTS.md](docs/AI_APPS_AND_AGENTS.md#connect-your-own-tools-to-your-buddy).
 
-## Hardware
+## Build your Key Buddy
+There are two ways to build one:
+
+1. **[With the Waveshare board](#build-it-with-the-waveshare-board)** (recommended): one board with the microphones, speaker chip and battery charger built in, a small screen, a speaker and a battery, in the printed Key Buddy case. Little wiring.
+2. **[From separate parts](#build-it-from-separate-parts)**: an ESP32-S3 DevKit, a microphone, an amplifier and a screen on a breadboard or perfboard.
+
+### Build it with the Waveshare board
+
+![CAD preview of the Key Buddy case](hardware/images/case-preview.png)
+
+| Part | Notes |
+|---|---|
+| **Waveshare ESP32-S3-CAM-OV5640** | ESP32-S3 with PSRAM, two microphones (ES7210), a speaker chip (ES8311), a battery charger and two buttons on the board |
+| 0.96" **SSD1306 OLED** (I2C, 128×64) | The face. Plugs into the board's 4-pin I2C header (SDA GPIO 8, SCL GPIO 7) |
+| Small speaker | On the board's speaker connector. The case has room for one up to 26 × 26 × 5 mm |
+| 3.7 V LiPo battery | On the board's battery connector. The case has room for one up to 41 × 25 × 10 mm |
+| **Printed case** | Body, back cover and two buttons: STL and STEP files, print settings and assembly steps in **[hardware/](hardware/)** |
+
+> **About the camera:** the Waveshare ESP32-S3-CAM-OV5640 normally comes with an OV5640 camera. Key Buddy doesn't use it yet: the robot we sell ships without the camera, and the DIY firmware leaves it off. Camera features are coming soon.
+
+<!-- TODO before going public: remove this note once the Waveshare board profile is merged and tested. -->
+> **Firmware support for this board is being added.** Until it lands, `./flash.sh` builds the separate-parts version only. Watch this repository for the release.
+
+1. **Print** the case ([hardware/](hardware/)).
+2. **Plug in** the OLED, the speaker and the battery.
+3. **Flash** the firmware over USB-C (see [Install](#install)).
+4. **Assemble:** buttons into the body, board and parts in, back cover on.
+
+### Build it from separate parts
 All parts are common and cheap (search the part names on Amazon or AliExpress).
 
 ![An early hand-wired Key Buddy on a perfboard, with each part and its pins labelled](docs/visuals/08_early_prototype_annotated.png)
@@ -51,7 +79,7 @@ All parts are common and cheap (search the part names on Amazon or AliExpress).
 | Breadboard and jumper wires | Or solder it all on a perfboard |
 | LiPo battery + TP4056 charger (optional) | Battery level is shown if you wire it (see the wiring block) |
 
-### Wiring
+#### Wiring
 ![Wiring diagram](docs/visuals/02_circuit_wiring_diagram.png)
 
 | From | To ESP32-S3 |
@@ -130,4 +158,8 @@ Show us your build, ask questions and see what's coming next.
 | Website | [botacle.com](https://botacle.com) |
 
 ## License
-**[MIT](LICENSE.md).** Use it, study it, change it and share it, including in projects you sell; just keep the copyright notice. The license covers this firmware only: the Botacle service it connects to is not part of this repository. It also gives no right to the Botacle or Key Buddy names and logos, so please name your own robot your own way (see [TRADEMARKS.md](TRADEMARKS.md)). Third-party notices are in [NOTICE](NOTICE).
+**Firmware: [MIT](LICENSE.md).** Use it, study it, change it and share it, including in projects you sell; just keep the copyright notice.
+
+**3D case files (`hardware/`): [CC BY-NC-SA 4.0](hardware/LICENSE.md).** Print them, remix them and share them with credit ("Key Buddy shell by Botacle"), but don't sell them or prints of them; share remixes under the same license.
+
+The licenses cover this repository only: the Botacle service it connects to is not part of this repository. It also gives no right to the Botacle or Key Buddy names and logos, so please name your own robot your own way (see [TRADEMARKS.md](TRADEMARKS.md)). Third-party notices are in [NOTICE](NOTICE).
