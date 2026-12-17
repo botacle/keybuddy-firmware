@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1716" viewBox="0 0 2400 1716" role="img" aria-labelledby="t d">
+<title id="t">How Key Buddy works: architecture map</title>
+<desc id="d">Key Buddy in the centre with six branches: Device, Firmware, Voice pipeline, Botacle cloud, What Buddy can do, and botacle.com with AI agents.</desc>
+<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a3358" stop-opacity="0.9"/><stop offset="100%" stop-color="#1a3358" stop-opacity="0"/></radialGradient><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16223a" stroke-width="1"/></pattern></defs>
+<rect width="2400" height="1716" fill="#0b1220"/>
+<rect width="2400" height="1716" fill="url(#grid)" opacity="0.55"/>
+<circle cx="1200.0" cy="861.0" r="460" fill="url(#glow)"/>
+<text x="64.0" y="74.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#38d9f5" text-anchor="start" letter-spacing="1.5">BOTACLE  ·  SYSTEM ARCHITECTURE</text>
+<text x="64.0" y="128.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#e8eef8" text-anchor="start">How Key Buddy works</text>
+<text x="64.0" y="164.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#9aabc4" text-anchor="start">A voice-first ESP32-S3 companion. The robot listens and speaks; the cloud thinks; botacle.com links it to you and your AI tools.</text>
+<text x="2336.0" y="74.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="650" fill="#e8eef8" text-anchor="end">botacle.com</text>
+<text x="2336.0" y="104.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9aabc4" text-anchor="end">github.com/botacle/keybuddy-firmware</text>
+<path d="M1016.0,405.0 C1066.1,405.0 1066.1,736.5 1116.3,736.5" fill="none" stroke="#38d9f5" stroke-width="4" stroke-linecap="round"/>
+<path d="M716.0,405.0 H684.0 Q670.0,405.0 670.0,391.0 V260.0 Q670.0,246.0 656.0,246.0 H624.0" fill="none" stroke="#38d9f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="246.0" r="5" fill="#0b1220" stroke="#38d9f5" stroke-width="2.4"/>
+<rect x="64" y="200" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="216" width="5" height="60" rx="2.5" fill="#38d9f5"/>
+<text x="90.0" y="232.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Board</text>
+<text x="90.0" y="257.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Waveshare ESP32-S3 with PSRAM</text>
+<text x="90.0" y="279.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">2 mics (ES7210) · speaker chip (ES8311) · charger</text>
+<path d="M716.0,405.0 H684.0 Q670.0,405.0 670.0,391.0 V366.0 Q670.0,352.0 656.0,352.0 H624.0" fill="none" stroke="#38d9f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="352.0" r="5" fill="#0b1220" stroke="#38d9f5" stroke-width="2.4"/>
+<rect x="64" y="306" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="322" width="5" height="60" rx="2.5" fill="#38d9f5"/>
+<text x="90.0" y="338.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Face</text>
+<text x="90.0" y="363.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">0.96" SSD1306 OLED, 128 × 64</text>
+<text x="90.0" y="385.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Animated eyes and expressions</text>
+<path d="M716.0,405.0 H684.0 Q670.0,405.0 670.0,419.0 V444.0 Q670.0,458.0 656.0,458.0 H624.0" fill="none" stroke="#38d9f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="458.0" r="5" fill="#0b1220" stroke="#38d9f5" stroke-width="2.4"/>
+<rect x="64" y="412" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="428" width="5" height="60" rx="2.5" fill="#38d9f5"/>
+<text x="90.0" y="444.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Buttons &amp; power</text>
+<text x="90.0" y="469.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">BOOT: talk · PWR: volume</text>
+<text x="90.0" y="491.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">3.7 V LiPo battery, charged on board</text>
+<path d="M716.0,405.0 H684.0 Q670.0,405.0 670.0,419.0 V550.0 Q670.0,564.0 656.0,564.0 H624.0" fill="none" stroke="#38d9f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="564.0" r="5" fill="#0b1220" stroke="#38d9f5" stroke-width="2.4"/>
+<rect x="64" y="518" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="534" width="5" height="60" rx="2.5" fill="#38d9f5"/>
+<text x="90.0" y="550.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Case</text>
+<text x="90.0" y="575.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">3D-printed clear PETG shell</text>
+<text x="90.0" y="597.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Keychain or desk · files on GitHub</text>
+<rect x="716" y="357.0" width="300" height="96" rx="16" fill="#38d9f5" fill-opacity="0.10" stroke="#38d9f5" stroke-width="2.4"/>
+<circle cx="750" cy="395.0" r="15" fill="#38d9f5"/>
+<text x="750.0" y="401.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">1</text>
+<text x="776.0" y="402.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">Device</text>
+<text x="740.0" y="433.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#38d9f5" text-anchor="start">Voice-first · no camera</text>
+<path d="M1016.0,861.0 C1033.0,861.0 1033.0,861.0 1050.0,861.0" fill="none" stroke="#7c9cff" stroke-width="4" stroke-linecap="round"/>
+<path d="M716.0,861.0 H684.0 Q670.0,861.0 670.0,847.0 V716.0 Q670.0,702.0 656.0,702.0 H624.0" fill="none" stroke="#7c9cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="702.0" r="5" fill="#0b1220" stroke="#7c9cff" stroke-width="2.4"/>
+<rect x="64" y="656" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="672" width="5" height="60" rx="2.5" fill="#7c9cff"/>
+<text x="90.0" y="688.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Talk window</text>
+<text x="90.0" y="713.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Tap BOOT, talk for up to 15 s</text>
+<text x="90.0" y="735.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Mic streamed as ADPCM over a WebSocket</text>
+<path d="M716.0,861.0 H684.0 Q670.0,861.0 670.0,847.0 V822.0 Q670.0,808.0 656.0,808.0 H624.0" fill="none" stroke="#7c9cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="808.0" r="5" fill="#0b1220" stroke="#7c9cff" stroke-width="2.4"/>
+<rect x="64" y="762" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="778" width="5" height="60" rx="2.5" fill="#7c9cff"/>
+<text x="90.0" y="794.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Setup &amp; pairing</text>
+<text x="90.0" y="819.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Wi-Fi setup page on the robot</text>
+<text x="90.0" y="841.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Single-use code from botacle.com</text>
+<path d="M716.0,861.0 H684.0 Q670.0,861.0 670.0,875.0 V900.0 Q670.0,914.0 656.0,914.0 H624.0" fill="none" stroke="#7c9cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="914.0" r="5" fill="#0b1220" stroke="#7c9cff" stroke-width="2.4"/>
+<rect x="64" y="868" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="884" width="5" height="60" rx="2.5" fill="#7c9cff"/>
+<text x="90.0" y="900.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Updates</text>
+<text x="90.0" y="925.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Product boards: over Wi-Fi (OTA)</text>
+<text x="90.0" y="947.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">DIY boards: build and flash over USB</text>
+<path d="M716.0,861.0 H684.0 Q670.0,861.0 670.0,875.0 V1006.0 Q670.0,1020.0 656.0,1020.0 H624.0" fill="none" stroke="#7c9cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="1020.0" r="5" fill="#0b1220" stroke="#7c9cff" stroke-width="2.4"/>
+<rect x="64" y="974" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="990" width="5" height="60" rx="2.5" fill="#7c9cff"/>
+<text x="90.0" y="1006.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Works offline</text>
+<text x="90.0" y="1031.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Alarms still ring without Wi-Fi</text>
+<text x="90.0" y="1053.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Battery and temperature checks</text>
+<rect x="716" y="813.0" width="300" height="96" rx="16" fill="#7c9cff" fill-opacity="0.10" stroke="#7c9cff" stroke-width="2.4"/>
+<circle cx="750" cy="851.0" r="15" fill="#7c9cff"/>
+<text x="750.0" y="857.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">2</text>
+<text x="776.0" y="858.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">Firmware</text>
+<text x="740.0" y="889.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#7c9cff" text-anchor="start">Arduino sketch AiBuddy</text>
+<path d="M1016.0,1317.0 C1066.1,1317.0 1066.1,985.5 1116.3,985.5" fill="none" stroke="#f6c453" stroke-width="4" stroke-linecap="round"/>
+<path d="M716.0,1317.0 H684.0 Q670.0,1317.0 670.0,1303.0 V1172.0 Q670.0,1158.0 656.0,1158.0 H624.0" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="1158.0" r="5" fill="#0b1220" stroke="#f6c453" stroke-width="2.4"/>
+<rect x="64" y="1112" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="1128" width="5" height="60" rx="2.5" fill="#f6c453"/>
+<text x="90.0" y="1144.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Hearing (speech to text)</text>
+<text x="90.0" y="1169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Nova-3: fast · English</text>
+<text x="90.0" y="1191.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Whisper: English and Spanish</text>
+<path d="M716.0,1317.0 H684.0 Q670.0,1317.0 670.0,1303.0 V1278.0 Q670.0,1264.0 656.0,1264.0 H624.0" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="1264.0" r="5" fill="#0b1220" stroke="#f6c453" stroke-width="2.4"/>
+<rect x="64" y="1218" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="1234" width="5" height="60" rx="2.5" fill="#f6c453"/>
+<text x="90.0" y="1250.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Brain (language model)</text>
+<text x="90.0" y="1275.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">DeepSeek V4.1 Flash · Gemma 4 · GPT-OSS · GLM</text>
+<text x="90.0" y="1297.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Plus adds GPT-4.1 and Gemini · Ultra adds GPT-5.5</text>
+<path d="M716.0,1317.0 H684.0 Q670.0,1317.0 670.0,1331.0 V1356.0 Q670.0,1370.0 656.0,1370.0 H624.0" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="1370.0" r="5" fill="#0b1220" stroke="#f6c453" stroke-width="2.4"/>
+<rect x="64" y="1324" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="1340" width="5" height="60" rx="2.5" fill="#f6c453"/>
+<text x="90.0" y="1356.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Voice (text to speech)</text>
+<text x="90.0" y="1381.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Budget: Kokoro · Standard: Aura-1</text>
+<text x="90.0" y="1403.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Natural: Aura-2, 40 voices to choose</text>
+<path d="M716.0,1317.0 H684.0 Q670.0,1317.0 670.0,1331.0 V1462.0 Q670.0,1476.0 656.0,1476.0 H624.0" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="624.0" cy="1476.0" r="5" fill="#0b1220" stroke="#f6c453" stroke-width="2.4"/>
+<rect x="64" y="1430" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="64" y="1446" width="5" height="60" rx="2.5" fill="#f6c453"/>
+<text x="90.0" y="1462.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">One session per robot</text>
+<text x="90.0" y="1487.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Each robot gets its own voice session</text>
+<text x="90.0" y="1509.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Streams the reply while it is written</text>
+<rect x="716" y="1269.0" width="300" height="96" rx="16" fill="#f6c453" fill-opacity="0.10" stroke="#f6c453" stroke-width="2.4"/>
+<circle cx="750" cy="1307.0" r="15" fill="#f6c453"/>
+<text x="750.0" y="1313.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">3</text>
+<text x="776.0" y="1314.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">Voice pipeline</text>
+<text x="740.0" y="1345.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#f6c453" text-anchor="start">Hear → think → speak</text>
+<path d="M1384.0,405.0 C1333.9,405.0 1333.9,736.5 1283.7,736.5" fill="none" stroke="#ff8a5b" stroke-width="4" stroke-linecap="round"/>
+<path d="M1684.0,405.0 H1716.0 Q1730.0,405.0 1730.0,391.0 V260.0 Q1730.0,246.0 1744.0,246.0 H1776.0" fill="none" stroke="#ff8a5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="246.0" r="5" fill="#0b1220" stroke="#ff8a5b" stroke-width="2.4"/>
+<rect x="1776" y="200" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="216" width="5" height="60" rx="2.5" fill="#ff8a5b"/>
+<text x="1802.0" y="232.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">One secure connection</text>
+<text x="1802.0" y="257.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">The robot talks to api.botacle.com</text>
+<text x="1802.0" y="279.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Encrypted, and the certificate is checked</text>
+<path d="M1684.0,405.0 H1716.0 Q1730.0,405.0 1730.0,391.0 V366.0 Q1730.0,352.0 1744.0,352.0 H1776.0" fill="none" stroke="#ff8a5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="352.0" r="5" fill="#0b1220" stroke="#ff8a5b" stroke-width="2.4"/>
+<rect x="1776" y="306" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="322" width="5" height="60" rx="2.5" fill="#ff8a5b"/>
+<text x="1802.0" y="338.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Robot memory</text>
+<text x="1802.0" y="363.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Settings, memories, calendar</text>
+<text x="1802.0" y="385.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">To-dos, contacts, Knowledge</text>
+<path d="M1684.0,405.0 H1716.0 Q1730.0,405.0 1730.0,419.0 V444.0 Q1730.0,458.0 1744.0,458.0 H1776.0" fill="none" stroke="#ff8a5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="458.0" r="5" fill="#0b1220" stroke="#ff8a5b" stroke-width="2.4"/>
+<rect x="1776" y="412" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="428" width="5" height="60" rx="2.5" fill="#ff8a5b"/>
+<text x="1802.0" y="444.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Product updates</text>
+<text x="1802.0" y="469.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">New firmware for the robots we sell</text>
+<text x="1802.0" y="491.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">DIY boards update over USB</text>
+<path d="M1684.0,405.0 H1716.0 Q1730.0,405.0 1730.0,419.0 V550.0 Q1730.0,564.0 1744.0,564.0 H1776.0" fill="none" stroke="#ff8a5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="564.0" r="5" fill="#0b1220" stroke="#ff8a5b" stroke-width="2.4"/>
+<rect x="1776" y="518" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="534" width="5" height="60" rx="2.5" fill="#ff8a5b"/>
+<text x="1802.0" y="550.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Agent relay</text>
+<text x="1802.0" y="575.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Carries tasks to and from Bridge</text>
+<text x="1802.0" y="597.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Approval requests come back to Buddy</text>
+<rect x="1384" y="357.0" width="300" height="96" rx="16" fill="#ff8a5b" fill-opacity="0.10" stroke="#ff8a5b" stroke-width="2.4"/>
+<circle cx="1418" cy="395.0" r="15" fill="#ff8a5b"/>
+<text x="1418.0" y="401.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">4</text>
+<text x="1444.0" y="402.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">Botacle cloud</text>
+<text x="1408.0" y="433.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#ff8a5b" text-anchor="start">The robot holds no API keys</text>
+<path d="M1384.0,861.0 C1367.0,861.0 1367.0,861.0 1350.0,861.0" fill="none" stroke="#4fe0a5" stroke-width="4" stroke-linecap="round"/>
+<path d="M1684.0,861.0 H1716.0 Q1730.0,861.0 1730.0,847.0 V716.0 Q1730.0,702.0 1744.0,702.0 H1776.0" fill="none" stroke="#4fe0a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="702.0" r="5" fill="#0b1220" stroke="#4fe0a5" stroke-width="2.4"/>
+<rect x="1776" y="656" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="672" width="5" height="60" rx="2.5" fill="#4fe0a5"/>
+<text x="1802.0" y="688.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Everyday</text>
+<text x="1802.0" y="713.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Alarms, timers, weather, web search</text>
+<text x="1802.0" y="735.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Maps, places and routes</text>
+<path d="M1684.0,861.0 H1716.0 Q1730.0,861.0 1730.0,847.0 V822.0 Q1730.0,808.0 1744.0,808.0 H1776.0" fill="none" stroke="#4fe0a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="808.0" r="5" fill="#0b1220" stroke="#4fe0a5" stroke-width="2.4"/>
+<rect x="1776" y="762" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="778" width="5" height="60" rx="2.5" fill="#4fe0a5"/>
+<text x="1802.0" y="794.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Organizer</text>
+<text x="1802.0" y="819.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Calendar, to-dos, contacts, email</text>
+<text x="1802.0" y="841.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Check-ins and notifications</text>
+<path d="M1684.0,861.0 H1716.0 Q1730.0,861.0 1730.0,875.0 V900.0 Q1730.0,914.0 1744.0,914.0 H1776.0" fill="none" stroke="#4fe0a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="914.0" r="5" fill="#0b1220" stroke="#4fe0a5" stroke-width="2.4"/>
+<rect x="1776" y="868" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="884" width="5" height="60" rx="2.5" fill="#4fe0a5"/>
+<text x="1802.0" y="900.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Memory, Knowledge, Skills</text>
+<text x="1802.0" y="925.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Remembers what you tell it, reads your docs</text>
+<text x="1802.0" y="947.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Your own Skills with goals and streaks</text>
+<path d="M1684.0,861.0 H1716.0 Q1730.0,861.0 1730.0,875.0 V1006.0 Q1730.0,1020.0 1744.0,1020.0 H1776.0" fill="none" stroke="#4fe0a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="1020.0" r="5" fill="#0b1220" stroke="#4fe0a5" stroke-width="2.4"/>
+<rect x="1776" y="974" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="990" width="5" height="60" rx="2.5" fill="#4fe0a5"/>
+<text x="1802.0" y="1006.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Your own MCP tools</text>
+<text x="1802.0" y="1031.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Add MCP servers on the Tools page</text>
+<text x="1802.0" y="1053.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Characters, pet care, guard mode</text>
+<rect x="1384" y="813.0" width="300" height="96" rx="16" fill="#4fe0a5" fill-opacity="0.10" stroke="#4fe0a5" stroke-width="2.4"/>
+<circle cx="1418" cy="851.0" r="15" fill="#4fe0a5"/>
+<text x="1418.0" y="857.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">5</text>
+<text x="1444.0" y="858.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">What Buddy can do</text>
+<text x="1408.0" y="889.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#4fe0a5" text-anchor="start">Tools the brain can call</text>
+<path d="M1384.0,1317.0 C1333.9,1317.0 1333.9,985.5 1283.7,985.5" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/>
+<path d="M1684.0,1317.0 H1716.0 Q1730.0,1317.0 1730.0,1303.0 V1172.0 Q1730.0,1158.0 1744.0,1158.0 H1776.0" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="1158.0" r="5" fill="#0b1220" stroke="#c084fc" stroke-width="2.4"/>
+<rect x="1776" y="1112" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="1128" width="5" height="60" rx="2.5" fill="#c084fc"/>
+<text x="1802.0" y="1144.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Account &amp; Console</text>
+<text x="1802.0" y="1169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Email sign-in · Add a buddy</text>
+<text x="1802.0" y="1191.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Character, voice, Quick Talk, settings</text>
+<path d="M1684.0,1317.0 H1716.0 Q1730.0,1317.0 1730.0,1303.0 V1278.0 Q1730.0,1264.0 1744.0,1264.0 H1776.0" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="1264.0" r="5" fill="#0b1220" stroke="#c084fc" stroke-width="2.4"/>
+<rect x="1776" y="1218" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="1234" width="5" height="60" rx="2.5" fill="#c084fc"/>
+<text x="1802.0" y="1250.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Plans</text>
+<text x="1802.0" y="1275.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">Base · Plus · Ultra</text>
+<text x="1802.0" y="1297.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Plans differ in brains and daily credits</text>
+<path d="M1684.0,1317.0 H1716.0 Q1730.0,1317.0 1730.0,1331.0 V1356.0 Q1730.0,1370.0 1744.0,1370.0 H1776.0" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="1370.0" r="5" fill="#0b1220" stroke="#c084fc" stroke-width="2.4"/>
+<rect x="1776" y="1324" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="1340" width="5" height="60" rx="2.5" fill="#c084fc"/>
+<text x="1802.0" y="1356.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Botacle connector (MCP)</text>
+<text x="1802.0" y="1381.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">botacle.com/mcp for AI apps</text>
+<text x="1802.0" y="1403.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Claude Code · Codex · Antigravity</text>
+<path d="M1684.0,1317.0 H1716.0 Q1730.0,1317.0 1730.0,1331.0 V1462.0 Q1730.0,1476.0 1744.0,1476.0 H1776.0" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1776.0" cy="1476.0" r="5" fill="#0b1220" stroke="#c084fc" stroke-width="2.4"/>
+<rect x="1776" y="1430" width="560" height="92" rx="12" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<rect x="2331" y="1446" width="5" height="60" rx="2.5" fill="#c084fc"/>
+<text x="1802.0" y="1462.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="650" fill="#e8eef8" text-anchor="start">Botacle Bridge</text>
+<text x="1802.0" y="1487.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#c9d5e8" text-anchor="start">npx @botacle/bridge on your computer</text>
+<text x="1802.0" y="1509.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Buddy runs agents, approve by voice</text>
+<rect x="1384" y="1269.0" width="300" height="96" rx="16" fill="#c084fc" fill-opacity="0.10" stroke="#c084fc" stroke-width="2.4"/>
+<circle cx="1418" cy="1307.0" r="15" fill="#c084fc"/>
+<text x="1418.0" y="1313.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0b1220" text-anchor="middle">6</text>
+<text x="1444.0" y="1314.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#e8eef8" text-anchor="start">botacle.com + agents</text>
+<text x="1408.0" y="1345.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#c084fc" text-anchor="start">Website, Console, connector</text>
+<circle cx="1200.0" cy="861.0" r="164" fill="none" stroke="#38d9f5" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="4 8"/>
+<circle cx="1200.0" cy="861.0" r="150" fill="#0f1a2e" stroke="#38d9f5" stroke-width="3"/>
+<rect x="1138.0" y="769.0" width="124" height="68" rx="10" fill="#03060c" stroke="#38d9f5" stroke-width="2"/>
+<rect x="1164.0" y="787.0" width="22" height="26" rx="7" fill="#5ff0ff"/>
+<rect x="1214.0" y="787.0" width="22" height="26" rx="7" fill="#5ff0ff"/>
+<rect x="1188.0" y="821.0" width="24" height="5" rx="2.5" fill="#5ff0ff"/>
+<text x="1200.0" y="883.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="800" fill="#e8eef8" text-anchor="middle">Key Buddy</text>
+<text x="1200.0" y="913.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#38d9f5" text-anchor="middle">by Botacle</text>
+<text x="1200.0" y="943.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#9aabc4" text-anchor="middle">ESP32-S3 · voice-first</text>
+<rect x="64" y="1566" width="2272" height="94" rx="16" fill="#111b2e" stroke="#22314d" stroke-width="1.5"/>
+<text x="96.0" y="1610.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="750" fill="#e8eef8" text-anchor="start">Follow one question</text>
+<circle cx="412.0" cy="1604" r="16" fill="none" stroke="#38d9f5" stroke-width="2.4"/>
+<text x="412.0" y="1610.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#38d9f5" text-anchor="middle">1</text>
+<text x="440.0" y="1611.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8eef8" text-anchor="start">Tap BOOT</text>
+<text x="440.0" y="1640.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Buddy opens a talk window and streams your voice.</text>
+<path d="M811.0,1604 H833.0" stroke="#22314d" stroke-width="2.4" stroke-linecap="round"/><path d="M827.0,1598 L833.0,1604 L827.0,1610" fill="none" stroke="#5a6b88" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="889.0" cy="1604" r="16" fill="none" stroke="#38d9f5" stroke-width="2.4"/>
+<text x="889.0" y="1610.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#38d9f5" text-anchor="middle">2</text>
+<text x="917.0" y="1611.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8eef8" text-anchor="start">Hear</text>
+<text x="917.0" y="1640.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Nova-3 or Whisper turns speech into text.</text>
+<path d="M1288.0,1604 H1310.0" stroke="#22314d" stroke-width="2.4" stroke-linecap="round"/><path d="M1304.0,1598 L1310.0,1604 L1304.0,1610" fill="none" stroke="#5a6b88" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1366.0" cy="1604" r="16" fill="none" stroke="#38d9f5" stroke-width="2.4"/>
+<text x="1366.0" y="1610.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#38d9f5" text-anchor="middle">3</text>
+<text x="1394.0" y="1611.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8eef8" text-anchor="start">Think</text>
+<text x="1394.0" y="1640.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">The brain answers and can call a tool.</text>
+<path d="M1765.0,1604 H1787.0" stroke="#22314d" stroke-width="2.4" stroke-linecap="round"/><path d="M1781.0,1598 L1787.0,1604 L1781.0,1610" fill="none" stroke="#5a6b88" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1843.0" cy="1604" r="16" fill="none" stroke="#38d9f5" stroke-width="2.4"/>
+<text x="1843.0" y="1610.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#38d9f5" text-anchor="middle">4</text>
+<text x="1871.0" y="1611.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8eef8" text-anchor="start">Speak</text>
+<text x="1871.0" y="1640.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#9aabc4" text-anchor="start">Kokoro or Aura voices the reply on the speaker.</text>
+<text x="64.0" y="1694.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6b7c98" text-anchor="start">Updated December 2026 · Open-source firmware: MIT · Case files: CC BY-NC-SA 4.0</text>
+</svg>

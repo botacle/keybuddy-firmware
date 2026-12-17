@@ -16,6 +16,11 @@
 - **Have a personality.** Different characters, voices and faces.
 - **Look after itself.** Battery and temperature checks, and alarms still ring offline.
 
+## How it works
+[![How Key Buddy works: the robot, its firmware, the voice pipeline, the botacle.com cloud, what Buddy can do, and the website and AI agents](docs/visuals/09_system_architecture.png)](docs/visuals/09_system_architecture.svg)
+
+The robot listens and speaks, the Botacle cloud does the thinking, and botacle.com links your buddy to your account and your AI tools. Click the picture for a zoomable version.
+
 ## The botacle.com website
 Each Buddy has its own page at botacle.com, where you can:
 - chat with Buddy by text, or ask it to do things (light, face, alarms)
