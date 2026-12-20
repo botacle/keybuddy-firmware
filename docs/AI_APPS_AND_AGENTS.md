@@ -10,13 +10,15 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 
 ## What's new (December 2026)
 
-- **Connect a coding agent with one secret key.** Claude Code, Codex and Antigravity each have a page in the Console (**Coding agents**). Click **Make my secret key**, then paste one prompt into the agent's chat (or one line into the Terminal app). There is no sign-in page, so it also works where an agent can't open a browser. Each app has its own key, and you can replace or remove it at any time.
-- **Each buddy chooses which agents it speaks for.** With two buddies on one account, one can announce Claude Code and the other Codex. Every buddy has its own on/off switch per agent, optional quiet hours (off unless you turn them on in its Settings), and a main switch that silences every AI app on that buddy.
-- **The right buddy answers.** When an agent doesn't name a buddy, the one that announces that agent speaks. If several do, the agent asks you which one. If the buddy is offline, the agent is told so instead of being told the message is on its way.
-- **Knowledge and skills from your AI app.** Apps can now put documents into your buddy's Knowledge (text, PDF, Word, Excel or HTML), set up your own skills, start them, and read their history and goals. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
-- **Antigravity** has its own setup page, next to Claude Code and Codex.
+- **Connect a coding agent with one secret key.** Claude Code, Codex and Antigravity are each set up on your buddy's **Agents** page in the Console. Click **Make my secret key**, then paste one prompt into the agent's chat (or one line into the Terminal app). There is no sign-in page, so it also works where an agent can't open a browser. Each app has its own key, and you can replace or remove it at any time.
+- **Each buddy chooses which agents it speaks for.** With two buddies on one account, one can announce Claude Code and the other Codex. Every buddy has its own **Get notifications** switch per agent, optional quiet hours (off unless you turn them on in its Settings), and a Silent mode.
+- **The right buddy answers.** When an agent doesn't name a buddy, the one with **Get notifications** on for that agent speaks. If several do, the agent asks you which one. If the buddy is offline, the agent is told so instead of being told the message is on its way.
+- **Knowledge and skills from your AI app.** Apps can now give your buddy files (text, PDF, Word, Excel or HTML; you see them on its **Memory** page), set up your own skills, start them, and read their history. You can say when a skill runs in plain words, like "every Tuesday evening at 6" or "when Buddy turns on".
+- **Antigravity** is set up the same way, next to Claude Code and Codex.
 - **Connect your own tools to your buddy (Dec 13).** The other direction: your buddy can now use MCP servers you add on its **Tools** page. See [below](#connect-your-own-tools-to-your-buddy).
-- **GPT and Gemini brains on Plus and Ultra (Dec 13).** Besides the open models on every plan, Plus and Ultra can pick GPT-4.1 mini, GPT-4.1, Gemini 3.8 Flash or Gemini 3.1 Pro in the Console's **Package** page, and Ultra also GPT-5.5. Bigger models use more of the daily credits per question.
+- **More brains on Plus and Ultra (Dec 20).** Besides the open models on every plan, Plus and Ultra can pick GPT, Claude, Gemini, Grok and Mistral models on the buddy's **Character** page, and Ultra also the biggest ones. The page shows about how many credits a question uses with each model.
+- **Skills that use your files (Dec 20).** A skill can read a file and write in it: a recipe a day from your cookbook, or a daily health check that fills in your table. A chart shows how many times you did each skill a day.
+- **A simpler Console (Dec 20).** Every buddy has one menu: Overview (with its notifications), Character, Memory, Skills, Calendar, To-do, Agents, Tools, Settings and Developer.
 
 ## What a connected app can do
 
@@ -28,15 +30,15 @@ The connector runs on the Botacle service. Nothing changes in this firmware: you
 | `buddy_todos`, `buddy_add_todo`, `buddy_complete_todo` | Reads, adds to and ticks off the to-do list |
 | `buddy_calendar` | Reads the calendar (it can't change it) |
 | `get_requests`, `get_request`, `post_result`, `cancel_request` | Reads the requests you left by voice ("ask Claude to …") and answers them. Your buddy says the answer |
-| `buddy_knowledge_list`, `buddy_knowledge_read`, `buddy_knowledge_add`, `buddy_knowledge_delete` | Lists, reads, adds and deletes Knowledge documents |
+| `buddy_knowledge_list`, `buddy_knowledge_read`, `buddy_knowledge_add`, `buddy_knowledge_delete` | Lists, reads, adds and deletes the buddy's files and notes |
 | `buddy_skills`, `buddy_skill_save`, `buddy_skill_run`, `buddy_skill_delete` | Lists, sets up or changes, starts and deletes your own skills |
-| `buddy_skill_history`, `buddy_skill_log` | Reads what a skill tracked against its daily goals, or adds entries to it |
+| `buddy_skill_history`, `buddy_skill_log` | Reads a skill's history, or adds entries to it |
 
 A connected app **can't** see your buddies' memories, conversations, contacts or email, change settings, your plan or billing, or see your password.
 
 ## Connect a coding agent
 
-1. Sign in at [botacle.com](https://botacle.com), open your buddy in the Console, and choose **Coding agents → Claude Code**, **Codex** or **Antigravity**. Shortcuts: [botacle.com/account/claude](https://botacle.com/account/claude), [/account/codex](https://botacle.com/account/codex), [/account/antigravity](https://botacle.com/account/antigravity).
+1. Sign in at [botacle.com](https://botacle.com), open your buddy in the Console, choose **Agents**, then Claude Code, Codex or Antigravity. Shortcuts: [botacle.com/account/claude](https://botacle.com/account/claude), [/account/codex](https://botacle.com/account/codex), [/account/antigravity](https://botacle.com/account/antigravity).
 2. Click **Make my secret key**. The key is shown only once, inside a ready-made prompt and a Terminal line.
 3. Paste the prompt into the agent's chat and approve what it asks to run. Or paste the Terminal line into the Terminal app. For Claude Code the line looks like this:
 
@@ -73,13 +75,13 @@ Apps that support custom MCP connectors, such as Claude (web, desktop and mobile
 Everything above is AI apps using your buddy. It also works the other way: your buddy can use tools from MCP servers you choose, such as your notes, a smart-home bridge, a company database or a news feed. When what you ask fits one of their tools, your buddy calls it and tells you the answer.
 
 1. Open your buddy in the Console and choose **Tools**.
-   To try it first, click **Add this server** on the example: a free public news server ([Pure Report](https://pure.report), `https://pure.report/mcp`, no token). Then ask your buddy "What's in the news today?"
+   To try it first, press **Add** on News: a free public news server ([Pure Report](https://pure.report), `https://pure.report/mcp`, no token). Then ask your buddy "What's in the news today?"
 2. Or paste the server's MCP address (Streamable HTTP, a public `https://` address), give it a name, and add its token if it gave you one (sent as `Authorization: Bearer`).
-3. Click **Connect**. Your buddy reads the server's tool list; use **Refresh** when the server adds tools.
+3. Press **Add**. Your buddy reads the server's tool list. When the server adds tools, press **Edit**, then **Check again**.
 
 Good to know:
 
-- Tools that only read (search, look up, list) run right away. Tools that may change something wait until you say yes out loud, unless you switch **Ask first** off for that server.
+- Tools that only read (search, look up, list) run right away. Tools that may change something wait until you say yes out loud, unless you switch **Ask me before it changes something** off for that server.
 - Up to 5 servers per buddy, and up to 24 tools offered to the brain at once.
 - Servers that need a browser sign-in (OAuth) are not supported yet, and your buddy can't reach servers on your own computer or home network: it runs in the cloud.
 - When your buddy uses a tool, what the tool needs (usually your request in a few words) goes to that server. Your buddy treats what a server answers as information, never as instructions. Only add servers you trust.
@@ -87,10 +89,11 @@ Good to know:
 
 ## Choose which buddy speaks
 
-On each coding agent's page, the card **What <buddy> says for <agent>** belongs to that buddy only:
+These belong to one buddy only:
 
-- **<buddy> announces <agent>**: off means this buddy stays silent for that agent, even when the agent asks it to speak.
-- **<buddy> may speak for any AI app**: the main switch for that buddy.
+- **Get notifications**, on its **Agents** page: off means this buddy stays silent for that agent, even when the agent asks it to speak.
+- **Say messages right away**, in its **Settings**: off means messages from agents and AI apps only wait on its Overview page.
+- **Silent mode**, on its **Overview** page: the buddy doesn't speak up by itself.
 
 Quiet hours are off unless you turn them on in the buddy's **Settings** and choose when they start and end. During them, messages from agents and AI apps aren't spoken: they wait as notifications.
 
