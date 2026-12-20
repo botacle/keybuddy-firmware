@@ -6,8 +6,10 @@
 
 **Key Buddy** is a small AI companion robot you can talk to. This is the open-source firmware for building your own, plus the 3D-printable case. The easiest build is a **Waveshare ESP32-S3 board in a printed Key Buddy case**; you can also wire one from separate parts. Flash it, link it to your account at **[botacle.com](https://botacle.com)**, choose a plan, and start talking.
 
-<!-- PHOTO: Buddy on a desk -->
-<!-- VIDEO: short demo (YouTube link) -->
+## Watch Key Buddy
+[![Watch on YouTube: A Tiny Robot's First Day on Earth | Meet Key Buddy](docs/visuals/10_video_thumbnail.jpg)](https://youtu.be/mlL3bSnriKA)
+
+*▶ "A Tiny Robot's First Day on Earth". Click the picture to watch it on YouTube (made with AI).*
 
 ## What Key Buddy can do
 - **Talk in real time.** Tap the button, speak, and Buddy answers out loud.
@@ -58,7 +60,6 @@ There are two ways to build one:
 
 > **About the camera:** the Waveshare ESP32-S3-CAM-OV5640 normally comes with an OV5640 camera. Key Buddy doesn't use it yet: the robot we sell ships without the camera, and the DIY firmware leaves it off. Camera features are coming soon.
 
-<!-- TODO before going public: remove this note once the Waveshare board profile is merged and tested. -->
 > **Firmware support for this board is being added.** Until it lands, `./flash.sh` builds the separate-parts version only. Watch this repository for the release.
 
 1. **Print** the case ([hardware/](hardware/)).

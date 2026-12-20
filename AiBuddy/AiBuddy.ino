@@ -486,8 +486,7 @@ void onServerEvent(const char* json, size_t len) {
   if (!strcmp(type, "ready")) {
     talk.ready = true;
     logEvent("WS", "ready - talk now");
-    logDetail("connected in %lu ms, %s, model %s, voice %s", millis() - talk.openedMs,
-              (const char*)(doc["character"] | ""), (const char*)(doc["llm"] | ""), (const char*)(doc["voice"] | ""));
+    logDetail("connected in %lu ms, %s", millis() - talk.openedMs, (const char*)(doc["character"] | ""));
     if (doc["note"]) logEvent("NOTE", "%s", (const char*)doc["note"]);
     clk::sync(doc["time"] | 0, doc["utc_offset"] | 0);
     clk::rememberOffset();
